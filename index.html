@@ -186,7 +186,12 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 .tmrw-col.tx .tmrw-head { background: linear-gradient(90deg, #D97F00, #F2A428); }
 .tmrw-head-title { font-weight: 700; font-size: 14.5px; letter-spacing: .08em; }
 .tmrw-head-stats { display: flex; gap: 6px; font-size: 11.5px; flex-wrap: wrap; justify-content: flex-end; }
-.tmrw-head-stats span { background: rgba(255,255,255,.2); padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.tmrw-stat { background: rgba(255,255,255,.2); color: #fff; border: 1px solid transparent; padding: 2px 9px; border-radius: 999px; white-space: nowrap; cursor: pointer; font-size: 11.5px; font-family: inherit; transition: background .12s; }
+.tmrw-stat:hover { background: rgba(255,255,255,.34); }
+.tmrw-stat.on { background: #fff; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.tmrw-col.tc .tmrw-stat.on { color: #2F59D8; }
+.tmrw-col.tx .tmrw-stat.on { color: #B86A00; }
+.tmrw-stat.clear { padding: 2px 7px; }
 .tmrw-head-stats b { font-family: monospace; font-size: 12.5px; margin-left: 2px; }
 .tmrw-table td { border-right: none; padding: 9px 10px; vertical-align: top; }
 .tmrw-row td { transition: background .12s; }
@@ -512,8 +517,14 @@ const SHEET_MAP = {
     fromRow: s => ({ id: s['紀錄ID'], date: cleanDate(s['日期']), site: s['地點'], personnel: s['巡檢人員'], timeRange: s['巡檢時段'], items: s['巡檢項目'], status: s['設備狀態'], abnormalNote: s['異常說明'], handledResult: s['處理方式與結果'], signer: s['簽核人'] }) },
   tomorrow: { sheet: '明日預計工作', idCol: '項目ID',
     // 「備註」「完成日期」為新增欄位：打勾／打叉時可填說明與日期（試算表分頁第一列需有這兩個標題）
-    toRow: r => ({ '項目ID': r.id||'', '日期': r.date, '地點': r.site, '工作項目': r.task, '負責人員': r.assignee, '狀態': r.status, '備註': r.note||'', '完成日期': r.doneDate||'' }),
-    fromRow: s => ({ id: s['項目ID'], date: cleanDate(s['日期']), site: s['地點'], task: s['工作項目'], assignee: s['負責人員'], status: s['狀態'], note: s['備註']!=null ? String(s['備註']) : '', doneDate: localDateStr(s['完成日期']) }) },
+    // 若試算表沒有「備註」「完成日期」欄位，Apps Script 會直接丟掉這兩個值；
+    // 所以另外把它們打包進原本就有的「狀態」欄（格式：done|2026-12-14|說明文字），確保一定存得到。
+    toRow: r => ({ '項目ID': r.id||'', '日期': r.date, '地點': r.site, '工作項目': r.task, '負責人員': r.assignee, '狀態': packTmrwStatus(r), '備註': r.note||'', '完成日期': r.doneDate||'' }),
+    fromRow: s => {
+      const pk = unpackTmrwStatus(s['狀態']);
+      const colNote = s['備註']!=null ? String(s['備註']) : '', colDate = localDateStr(s['完成日期']);
+      return { id: s['項目ID'], date: cleanDate(s['日期']), site: s['地點'], task: s['工作項目'], assignee: s['負責人員'], status: pk.status, note: colNote || pk.note, doneDate: colDate || pk.doneDate };
+    } },
   poeChecks: { sheet: 'POE抽查日誌', idCol: '紀錄ID',
     toRow: r => ({ '紀錄ID': r.id||'', '抽查日期': r.date, '監造單位窗口': r.inspector, '抽查地點': r.site, '抽查項目': r.item, '抽查結果': r.result, '缺失事項': r.defect, '改善期限': r.deadline, '改善狀態': r.improveStatus, '附件連結': r.fileUrl||'', '附件檔名': r.fileName||'' }),
     fromRow: s => ({ id: s['紀錄ID'], date: cleanDate(s['抽查日期']), inspector: s['監造單位窗口'], site: s['抽查地點'], item: s['抽查項目'], result: s['抽查結果'], defect: s['缺失事項'], deadline: cleanDate(s['改善期限']), improveStatus: s['改善狀態'], fileUrl: s['附件連結'], fileName: s['附件檔名'] }) },
@@ -651,6 +662,17 @@ function cleanDate(v) {
 }
 // Google 試算表會把日期字串自動轉成「日期」格式，讀回來變成 UTC 時間戳記（例如 2026-12-13T16:00:00.000Z），
 // 直接裁前 10 碼會少一天（台灣時區 +8），這裡改成換算回本地日期。
+function packTmrwStatus(r) {
+  const st = r.status || 'pending', dd = r.doneDate || '', nt = (r.note || '').replace(/\r?\n/g, ' ');
+  return (dd || nt) ? `${st}|${dd}|${nt}` : st;
+}
+function unpackTmrwStatus(v) {
+  const s = v == null ? '' : String(v);
+  const i = s.indexOf('|');
+  if (i < 0) return { status: s, doneDate: '', note: '' };
+  const j = s.indexOf('|', i + 1);
+  return { status: s.slice(0, i), doneDate: s.slice(i + 1, j < 0 ? undefined : j), note: j < 0 ? '' : s.slice(j + 1) };
+}
 function localDateStr(v) {
   if (!v) return '';
   const s = String(v);
@@ -1815,6 +1837,13 @@ function tmrwStatusOf(it) { return TMRW_STATUS[it.status] ? it.status : 'pending
 function tmrwMD(iso) { if (!iso) return ''; const p = String(iso).split('-'); return p.length === 3 ? `${Number(p[1])}/${Number(p[2])}` : String(iso); }
 function tmrwPref(k, d) { try { return localStorage.getItem('tmrw-' + k) || d; } catch (e) { return d; } }
 window.__tmrw = window.__tmrw || { status: tmrwPref('status', 'all'), sort: tmrwPref('sort', 'desc'), kw: '' };
+window.__tmrwSite = window.__tmrwSite || { '台中端': '', '通霄端': '' }; // 各區塊右上角點選的狀態（空字串＝不另外篩選）
+function toggleTmrwSiteStatus(site, st) {
+  window.__tmrwSite[site] = window.__tmrwSite[site] === st ? '' : st;
+  const w = document.getElementById('tmrwWrap'); if (!w) return;
+  w.innerHTML = tomorrowSiteTable('台中端') + tomorrowSiteTable('通霄端');
+  const col = w.querySelector(`.tmrw-col[data-site="${site}"]`); if (col) col.scrollTop = 0;
+}
 window.__twSite = window.__twSite || tmrwPref('site', '台中端');
 
 // 把工作項目文字拆成「日期」跟「內容」：大家習慣把日期打在最前面（例如「9/30(三) 通霄-...」），
@@ -1838,9 +1867,11 @@ function tomorrowSiteTable(site) {
   const counts = { pending: 0, incomplete: 0, done: 0 };
   all.forEach(it => counts[tmrwStatusOf(it)]++);
   const f = window.__tmrw, kw = (f.kw || '').trim().toLowerCase(), today = todayStr();
+  const siteSt = window.__tmrwSite[site] || '';
+  const stF = siteSt || f.status; // 區塊右上角有點選時，以它為準
   const items = all.filter(it => {
     const st = tmrwStatusOf(it);
-    const okSt = f.status === 'all' || (f.status === 'open' ? st !== 'done' : st === f.status);
+    const okSt = stF === 'all' || (stF === 'open' ? st !== 'done' : st === stF);
     const okKw = !kw || [it.task, it.assignee, it.note].some(v => (v || '').toLowerCase().includes(kw));
     return okSt && okKw;
   }).sort((a, b) => tomorrowSortKey(a).localeCompare(tomorrowSortKey(b)));
@@ -1872,7 +1903,8 @@ function tomorrowSiteTable(site) {
   return `<div class="tmrw-col ${site==='台中端'?'tc':'tx'}" data-site="${site}">
     <div class="tmrw-head">
       <span class="tmrw-head-title">${site}</span>
-      <span class="tmrw-head-stats"><span>待完成<b>${counts.pending}</b></span><span>未完成<b>${counts.incomplete}</b></span><span>已完成<b>${counts.done}</b></span></span>
+      <span class="tmrw-head-stats">${[['pending','待完成'],['incomplete','未完成'],['done','已完成']].map(([k,l]) =>
+        `<button class="tmrw-stat ${siteSt===k?'on':''}" onclick="toggleTmrwSiteStatus('${site}','${k}')" title="${siteSt===k?'再點一次顯示全部':'只顯示'+l}">${l}<b>${counts[k]}</b></button>`).join('')}${siteSt?`<button class="tmrw-stat clear" onclick="toggleTmrwSiteStatus('${site}','${siteSt}')" title="顯示全部">✕</button>`:''}</span>
     </div>
     <table class="tmrw-table"><tbody>${rows}</tbody></table>
   </div>`;
