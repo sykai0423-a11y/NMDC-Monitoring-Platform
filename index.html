@@ -171,6 +171,61 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 .tmrw-mark-pending { color: var(--text-dim); }
 .tmrw-del-btn { opacity: .45; padding: 2px 4px; font-size: 11px; line-height: 1; }
 .tmrw-del-btn:hover { opacity: 1; }
+/* ===== 明日預計工作 v2：兩端分色、篩選列、狀態膠囊＋備註 ===== */
+.tmrw-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.tmrw-chips { display: flex; gap: 2px; background: var(--bg-panel-2); padding: 3px; border-radius: 7px; }
+.tmrw-chip { border: none; background: transparent; color: var(--text-dim); font-size: 12px; padding: 5px 11px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.tmrw-chip:hover { color: var(--text); }
+.tmrw-chip.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(30,34,53,.12); }
+.tmrw-search { width: 210px !important; padding: 6px 10px !important; font-size: 12.5px !important; }
+.tmrw-legend { margin-left: auto; display: flex; gap: 12px; font-size: 11.5px; color: var(--text-dim); }
+.tmrw-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+.tmrw-col { max-height: 58vh; border-radius: 8px; background: #fff; }
+.tmrw-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; color: #fff; }
+.tmrw-col.tc .tmrw-head { background: linear-gradient(90deg, #3863E8, #5B86FF); }
+.tmrw-col.tx .tmrw-head { background: linear-gradient(90deg, #D97F00, #F2A428); }
+.tmrw-head-title { font-weight: 700; font-size: 14.5px; letter-spacing: .08em; }
+.tmrw-head-stats { display: flex; gap: 6px; font-size: 11.5px; flex-wrap: wrap; justify-content: flex-end; }
+.tmrw-head-stats span { background: rgba(255,255,255,.2); padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.tmrw-head-stats b { font-family: monospace; font-size: 12.5px; margin-left: 2px; }
+.tmrw-table td { border-right: none; padding: 9px 10px; vertical-align: top; }
+.tmrw-row td { transition: background .12s; }
+.tmrw-row:hover td { background: #F7F9FD; }
+.tmrw-row td:first-child { box-shadow: inset 3px 0 0 transparent; }
+.tmrw-row.st-pending td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+.tmrw-row.st-incomplete td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+.tmrw-row.st-done td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+.tmrw-date { width: 74px; padding-top: 11px !important; }
+.tmrw-date.overdue { color: var(--red); font-weight: 600; }
+.tmrw-task-text { font-size: 13px; line-height: 1.55; color: var(--text); }
+.tmrw-row.st-done .tmrw-task-text { color: #5E6680; }
+.tmrw-who { display: inline-block; font-size: 10.5px; color: var(--text-dim); background: var(--bg-panel-2); border-radius: 4px; padding: 0 6px; margin-left: 6px; font-family: monospace; vertical-align: 1px; }
+.tmrw-tag-overdue { display: inline-block; font-size: 10.5px; color: var(--red); border: 1px solid rgba(255,90,95,.45); border-radius: 3px; padding: 0 4px; margin-left: 5px; vertical-align: 1px; }
+.tmrw-note { margin-top: 5px; font-size: 12px; line-height: 1.5; color: #4A5170; background: #F4F6FB; border-left: 2px solid #C5CFE6; padding: 4px 8px; border-radius: 0 4px 4px 0; white-space: pre-wrap; word-break: break-word; }
+.tmrw-status { width: 168px; text-align: right; }
+.tmrw-status-line { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.row-form .input.tw-fixed { flex: none; }
+.tmrw-pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; font-size: 12px; padding: 3px 10px; cursor: pointer; border: 1px solid; white-space: nowrap; font-weight: 600; font-family: inherit; }
+.tmrw-pill.done { color: #0B8F63; border-color: rgba(16,185,129,.45); background: rgba(16,185,129,.08); }
+.tmrw-pill.incomplete { color: #D93C42; border-color: rgba(255,90,95,.45); background: rgba(255,90,95,.07); }
+.tmrw-pill.pending { color: #A86F00; border-color: rgba(255,176,32,.55); background: rgba(255,176,32,.1); }
+.tmrw-pill:hover { box-shadow: 0 0 0 3px rgba(79,124,255,.12); }
+.tmrw-pill-date { font-weight: 400; font-family: monospace; font-size: 11px; opacity: .85; }
+.tmrw-row-actions { display: inline-flex; gap: 0; opacity: 0; transition: opacity .12s; }
+.tmrw-row:hover .tmrw-row-actions { opacity: 1; }
+@media (hover: none) { .tmrw-row-actions { opacity: .7; } }
+.tmrw-empty { text-align: center; color: var(--text-dim); padding: 22px 12px !important; font-size: 12.5px; }
+/* 狀態設定小視窗（點狀態膠囊彈出） */
+.tmrw-pop { position: fixed; z-index: 80; width: 310px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 36px rgba(30,34,53,.2); padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+.tmrw-pop-title { font-size: 12.5px; color: var(--text); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tmrw-pop-title span { color: var(--text-dim); font-family: monospace; margin-right: 4px; }
+.tmrw-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tmrw-seg button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 7px 0; font-size: 12.5px; cursor: pointer; color: var(--text-dim); font-family: inherit; }
+.tmrw-seg button.on.done { color: #0B8F63; border-color: var(--green); background: rgba(16,185,129,.1); font-weight: 600; }
+.tmrw-seg button.on.incomplete { color: #D93C42; border-color: var(--red); background: rgba(255,90,95,.08); font-weight: 600; }
+.tmrw-seg button.on.pending { color: #A86F00; border-color: var(--amber); background: rgba(255,176,32,.12); font-weight: 600; }
+.tmrw-pop textarea.input { min-height: 64px; }
+.tmrw-pop-hint { font-size: 11px; color: var(--text-dim); margin-right: auto; align-self: center; }
 .inline-add { display: flex; flex-direction: column; gap: 8px; background: var(--bg-panel-2); padding: 12px; border-radius: 4px; margin-top: 8px; }
 
 .cal-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 14px; }
@@ -456,8 +511,9 @@ const SHEET_MAP = {
     toRow: r => ({ '紀錄ID': r.id||'', '日期': r.date, '地點': r.site, '巡檢人員': r.personnel, '巡檢時段': r.timeRange, '巡檢項目': r.items, '設備狀態': r.status, '異常說明': r.abnormalNote, '處理方式與結果': r.handledResult, '簽核人': r.signer }),
     fromRow: s => ({ id: s['紀錄ID'], date: cleanDate(s['日期']), site: s['地點'], personnel: s['巡檢人員'], timeRange: s['巡檢時段'], items: s['巡檢項目'], status: s['設備狀態'], abnormalNote: s['異常說明'], handledResult: s['處理方式與結果'], signer: s['簽核人'] }) },
   tomorrow: { sheet: '明日預計工作', idCol: '項目ID',
-    toRow: r => ({ '項目ID': r.id||'', '日期': r.date, '地點': r.site, '工作項目': r.task, '負責人員': r.assignee, '狀態': r.status }),
-    fromRow: s => ({ id: s['項目ID'], date: cleanDate(s['日期']), site: s['地點'], task: s['工作項目'], assignee: s['負責人員'], status: s['狀態'] }) },
+    // 「備註」「完成日期」為新增欄位：打勾／打叉時可填說明與日期（試算表分頁第一列需有這兩個標題）
+    toRow: r => ({ '項目ID': r.id||'', '日期': r.date, '地點': r.site, '工作項目': r.task, '負責人員': r.assignee, '狀態': r.status, '備註': r.note||'', '完成日期': r.doneDate||'' }),
+    fromRow: s => ({ id: s['項目ID'], date: cleanDate(s['日期']), site: s['地點'], task: s['工作項目'], assignee: s['負責人員'], status: s['狀態'], note: s['備註']!=null ? String(s['備註']) : '', doneDate: localDateStr(s['完成日期']) }) },
   poeChecks: { sheet: 'POE抽查日誌', idCol: '紀錄ID',
     toRow: r => ({ '紀錄ID': r.id||'', '抽查日期': r.date, '監造單位窗口': r.inspector, '抽查地點': r.site, '抽查項目': r.item, '抽查結果': r.result, '缺失事項': r.defect, '改善期限': r.deadline, '改善狀態': r.improveStatus, '附件連結': r.fileUrl||'', '附件檔名': r.fileName||'' }),
     fromRow: s => ({ id: s['紀錄ID'], date: cleanDate(s['抽查日期']), inspector: s['監造單位窗口'], site: s['抽查地點'], item: s['抽查項目'], result: s['抽查結果'], defect: s['缺失事項'], deadline: cleanDate(s['改善期限']), improveStatus: s['改善狀態'], fileUrl: s['附件連結'], fileName: s['附件檔名'] }) },
@@ -592,6 +648,17 @@ function cleanDate(v) {
   const s = String(v);
   // 把可能殘留的完整時間戳記（例如 2026-04-27T16:00:00.000Z）裁成純日期
   return (s.length >= 10 && s[4] === '-' && s[7] === '-') ? s.slice(0, 10) : s;
+}
+// Google 試算表會把日期字串自動轉成「日期」格式，讀回來變成 UTC 時間戳記（例如 2026-12-13T16:00:00.000Z），
+// 直接裁前 10 碼會少一天（台灣時區 +8），這裡改成換算回本地日期。
+function localDateStr(v) {
+  if (!v) return '';
+  const s = String(v);
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  return cleanDate(s);
 }
 function toPreviewUrl(url) {
   if (!url) return '';
@@ -1536,7 +1603,7 @@ function renderDashboard() {
       if (!state.dashboardExpanded[expandKey]) return '';
       const items = plans.filter(p => p.status === k).slice().sort((a, b) => tomorrowSortKey(a).localeCompare(tomorrowSortKey(b)));
       const body = items.length
-        ? `<div class="reminder-list">${items.map(p => `<div class="reminder-item"><span>${esc(p.task||'（未填寫工作項目）')}</span><span class="text-dim">${esc(p.assignee||'')}</span></div>`).join('')}</div>`
+        ? `<div class="reminder-list">${items.map(p => `<div class="reminder-item"><span>${esc(p.task||'（未填寫工作項目）')}${p.note?`<br><span class="text-dim" style="font-size:12px;">📝 ${esc(p.note)}</span>`:''}</span><span class="text-dim">${esc(p.assignee||'')}</span></div>`).join('')}</div>`
         : `<p class="text-dim" style="margin:0;">目前沒有項目</p>`;
       return `<div class="dash-expand-panel">
         <div class="dash-expand-head"><span style="color:${DASH_STATUS_COLOR[k]};">${DASH_STATUS_LABEL[k]}（${counts[k]||0}）</span><button class="dash-expand-close" onclick="toggleDashExpand('${expandKey}')" title="收合">×</button></div>
@@ -1737,79 +1804,127 @@ async function doDelDuty(id) {
 }
 
 /* ============================= 工作日誌 ============================= */
+// ── 明日預計工作：共用工具 ──
+const TMRW_WEEKDAY = ['日','一','二','三','四','五','六'];
+const TMRW_STATUS = {
+  done:       { label: '已完成', sym: '✓' },
+  incomplete: { label: '未完成', sym: '✕' },
+  pending:    { label: '待完成', sym: '－' },
+};
+function tmrwStatusOf(it) { return TMRW_STATUS[it.status] ? it.status : 'pending'; }
+function tmrwMD(iso) { if (!iso) return ''; const p = String(iso).split('-'); return p.length === 3 ? `${Number(p[1])}/${Number(p[2])}` : String(iso); }
+function tmrwPref(k, d) { try { return localStorage.getItem('tmrw-' + k) || d; } catch (e) { return d; } }
+window.__tmrw = window.__tmrw || { status: tmrwPref('status', 'all'), sort: tmrwPref('sort', 'desc'), kw: '' };
+window.__twSite = window.__twSite || tmrwPref('site', '台中端');
+
+// 把工作項目文字拆成「日期」跟「內容」：大家習慣把日期打在最前面（例如「9/30(三) 通霄-...」），
+// 抓出來單獨顯示在日期欄；抓不到就用這筆記錄本身的日期。iso 用來判斷是否逾期。
+function splitTomorrowDate(it) {
+  const task = it.task || '';
+  const m = task.match(/^(\d{1,2})\/(\d{1,2})(?:\s*[\(（]([^\)）]{1,3})[\)）])?\s*[-－:：、]?\s*/);
+  let mm, dd, rest;
+  if (m) { mm = Number(m[1]); dd = Number(m[2]); rest = task.slice(m[0].length).trim(); }
+  else { const parts = (it.date || todayStr()).split('-'); mm = Number(parts[1]||0); dd = Number(parts[2]||0); rest = task; }
+  const year = (it.date || todayStr()).slice(0,4);
+  const iso = `${year}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+  const d = new Date(iso + 'T00:00:00');
+  const wd = isNaN(d.getTime()) ? '' : TMRW_WEEKDAY[d.getDay()];
+  const label = (mm && dd) ? `${mm}/${dd}${wd?`(${wd})`:''}` : '—';
+  return { label, text: rest || task, iso: (mm && dd) ? iso : '' };
+}
+
+function tomorrowSiteTable(site) {
+  const all = DB.tomorrow.filter(it => it.site === site);
+  const counts = { pending: 0, incomplete: 0, done: 0 };
+  all.forEach(it => counts[tmrwStatusOf(it)]++);
+  const f = window.__tmrw, kw = (f.kw || '').trim().toLowerCase(), today = todayStr();
+  const items = all.filter(it => {
+    const st = tmrwStatusOf(it);
+    const okSt = f.status === 'all' || (f.status === 'open' ? st !== 'done' : st === f.status);
+    const okKw = !kw || [it.task, it.assignee, it.note].some(v => (v || '').toLowerCase().includes(kw));
+    return okSt && okKw;
+  }).sort((a, b) => tomorrowSortKey(a).localeCompare(tomorrowSortKey(b)));
+  if (f.sort === 'desc') items.reverse();
+
+  const rows = items.map(it => {
+    const { label, text, iso } = splitTomorrowDate(it);
+    const st = tmrwStatusOf(it), S = TMRW_STATUS[st];
+    const overdue = st === 'pending' && iso && iso < today;
+    const dd = st !== 'pending' && it.doneDate ? tmrwMD(it.doneDate) : '';
+    return `<tr class="tmrw-row st-${st}">
+      <td class="tmrw-date ${overdue?'overdue':''}">${esc(label)}</td>
+      <td class="tmrw-task">
+        <span class="tmrw-task-text">${esc(text)}</span>${it.assignee?`<span class="tmrw-who">${esc(it.assignee)}</span>`:''}${overdue?'<span class="tmrw-tag-overdue">逾期</span>':''}
+        ${it.note ? `<div class="tmrw-note">📝 ${esc(it.note)}</div>` : ''}
+      </td>
+      <td class="tmrw-status">
+        <div class="tmrw-status-line">
+          <span class="tmrw-row-actions">
+            <button class="icon-btn tmrw-del-btn" onclick="showTomorrowForm('${it.id}')" title="編輯">✎</button>
+            <button class="icon-btn danger tmrw-del-btn" onclick="confirmDelTomorrow('${it.id}')" title="刪除">🗑</button>
+          </span>
+          <button class="tmrw-pill ${st}" onclick="openTmrwPop('${it.id}', this)" title="點擊設定狀態、日期與說明">${S.sym} ${S.label}${dd?` <span class="tmrw-pill-date">${dd}</span>`:''}</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="3" class="tmrw-empty">${all.length ? '沒有符合篩選條件的項目' : '尚無項目'}</td></tr>`;
+
+  return `<div class="tmrw-col ${site==='台中端'?'tc':'tx'}" data-site="${site}">
+    <div class="tmrw-head">
+      <span class="tmrw-head-title">${site}</span>
+      <span class="tmrw-head-stats"><span>待完成<b>${counts.pending}</b></span><span>未完成<b>${counts.incomplete}</b></span><span>已完成<b>${counts.done}</b></span></span>
+    </div>
+    <table class="tmrw-table"><tbody>${rows}</tbody></table>
+  </div>`;
+}
+function tmrwChipsHtml() {
+  const f = window.__tmrw;
+  const chips = [['all','全部'],['open','未結案'],['pending','待完成'],['incomplete','未完成'],['done','已完成']]
+    .map(([k, l]) => `<button class="tmrw-chip ${f.status===k?'active':''}" onclick="setTmrwFilter('status','${k}')">${l}</button>`).join('');
+  const sort = `<button class="tmrw-chip active" onclick="setTmrwFilter('sort','${f.sort==='desc'?'asc':'desc'}')" title="切換排序">${f.sort==='desc'?'↓ 日期新→舊':'↑ 日期舊→新'}</button>`;
+  return `<div class="tmrw-chips">${chips}</div><div class="tmrw-chips">${sort}</div>`;
+}
+// 篩選／排序／搜尋：只重畫兩欄表格，不整頁重畫（搜尋框不會失去焦點、捲動位置也不跑掉）
+function setTmrwFilter(k, v) {
+  window.__tmrw[k] = v;
+  if (k !== 'kw') { try { localStorage.setItem('tmrw-' + k, v); } catch (e) {} }
+  const w = document.getElementById('tmrwWrap'); if (w) w.innerHTML = tomorrowSiteTable('台中端') + tomorrowSiteTable('通霄端');
+  const c = document.getElementById('tmrwChips'); if (c) c.innerHTML = tmrwChipsHtml();
+}
+// 存檔後重畫整頁，但保留兩欄各自的捲動位置
+function renderKeepTmrw() {
+  const sc = {}; document.querySelectorAll('.tmrw-col').forEach(c => sc[c.dataset.site] = c.scrollTop);
+  render();
+  document.querySelectorAll('.tmrw-col').forEach(c => { if (sc[c.dataset.site] != null) c.scrollTop = sc[c.dataset.site]; });
+}
+
 function renderWorklog() {
   const patrol = DB.patrol;
-  const tomorrow = DB.tomorrow;
   window.__filterSite = window.__filterSite || '全部';
   window.__filterDate = window.__filterDate || '';
 
   const STATUS_MAP = { done:['已完成','var(--green)'], pending:['待完成','var(--amber)'], incomplete:['未完成','var(--red)'] };
-  const WEEKDAY_CN = ['日','一','二','三','四','五','六'];
-
-  // 把工作項目文字拆成「日期」跟「內容」兩部分：大家習慣把日期打在最前面（例如「9/30(三) 通霄-...」），
-  // 這裡抓出來單獨顯示在日期欄，內容欄就不會重複出現同一個日期。抓不到日期格式的話，
-  // 就用這筆記錄本身的日期（新增當下的日期）＋自動算出的星期幾來顯示。
-  function splitTomorrowDate(it) {
-    const task = it.task || '';
-    const m = task.match(/^(\d{1,2})\/(\d{1,2})(?:\s*[\(（]([^\)）]{1,3})[\)）])?\s*[-－:：、]?\s*/);
-    let mm, dd, rest;
-    if (m) {
-      mm = Number(m[1]); dd = Number(m[2]); rest = task.slice(m[0].length).trim();
-    } else {
-      const parts = (it.date || todayStr()).split('-');
-      mm = Number(parts[1]||0); dd = Number(parts[2]||0); rest = task;
-    }
-    const year = (it.date || todayStr()).slice(0,4);
-    const full = `${year}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
-    const d = new Date(full + 'T00:00:00');
-    const wd = isNaN(d.getTime()) ? '' : WEEKDAY_CN[d.getDay()];
-    const label = (mm && dd) ? `${mm}/${dd}${wd?`(${wd})`:''}` : '—';
-    return { label, text: rest || task };
-  }
-
-  // 狀態點擊一次照原本邏輯在「待完成→已完成→未完成」之間循環，只是改用打勾/打叉的樣式顯示
-  function tomorrowMark(status) {
-    if (status === 'done') return { sym: '✓', cls: 'tmrw-mark-done', title: STATUS_MAP.done[0] + '（點擊切換）' };
-    if (status === 'incomplete') return { sym: '✕', cls: 'tmrw-mark-bad', title: STATUS_MAP.incomplete[0] + '（點擊切換）' };
-    return { sym: '－', cls: 'tmrw-mark-pending', title: STATUS_MAP.pending[0] + '（點擊切換）' };
-  }
-
-  function tomorrowSiteTable(site) {
-    const items = tomorrow.filter(it => it.site === site).slice().sort((a, b) => tomorrowSortKey(a).localeCompare(tomorrowSortKey(b)));
-    const rows = items.map(it => {
-      const { label, text } = splitTomorrowDate(it);
-      const mark = tomorrowMark(it.status);
-      return `<tr>
-        <td class="tmrw-date">${esc(label)}</td>
-        <td class="tmrw-task">${esc(text)}${it.assignee?` <span class="text-dim mono" style="font-size:11px;">（${esc(it.assignee)}）</span>`:''}</td>
-        <td class="tmrw-status"><div class="tmrw-status-inner">
-          <span class="tmrw-mark ${mark.cls}" onclick="cycleTomorrow('${it.id}')" title="${mark.title}">${mark.sym}</span>
-          <button class="icon-btn tmrw-del-btn" onclick="showTomorrowForm('${it.id}')" title="編輯">✎</button>
-          <button class="icon-btn danger tmrw-del-btn" onclick="delTomorrow('${it.id}')" title="刪除">✕</button>
-        </div></td>
-      </tr>`;
-    }).join('') || `<tr><td colspan="3" class="text-dim" style="text-align:center;padding:12px;">尚無項目</td></tr>`;
-    return `<div class="tmrw-col">
-      <table class="tmrw-table">
-        <thead><tr><th colspan="3" class="tmrw-table-head">${site}</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>`;
-  }
 
   const tomorrowWidget = `<div class="viewfinder card compact-card"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
     <div class="tomorrow-sticky-head">
       <div class="card-head"><span>明日預計工作</span></div>
       <div class="row-form">
-        <select class="input" id="tw-site" style="width:110px;flex-shrink:0;"><option>台中端</option><option>通霄端</option></select>
-        <input class="input" id="tw-task" placeholder="工作項目（可在最前面打上日期，例如 9/30 ...，會自動拆到左側日期欄）">
-        <input class="input" id="tw-assignee" placeholder="負責人員（選填）" style="width:140px;flex-shrink:0;">
+        <select class="input tw-fixed" id="tw-site" style="width:104px;flex-shrink:0;" onchange="window.__twSite=this.value;try{localStorage.setItem('tmrw-site',this.value)}catch(e){}">
+          <option ${window.__twSite==='台中端'?'selected':''}>台中端</option><option ${window.__twSite==='通霄端'?'selected':''}>通霄端</option>
+        </select>
+        <input class="input tw-fixed" type="date" id="tw-date" style="width:150px;flex-shrink:0;" title="預計日期（選填，選了會自動放到日期欄）">
+        <input class="input" id="tw-task" placeholder="工作項目（按 Enter 直接新增）" onkeydown="if(event.key==='Enter'&&!event.isComposing)addTomorrow(document.getElementById('tw-site').value)">
+        <input class="input tw-fixed" id="tw-assignee" placeholder="負責人員（選填）" style="width:150px;flex-shrink:0;">
         <button class="btn primary" style="flex-shrink:0;" onclick="addTomorrow(document.getElementById('tw-site').value)">＋新增</button>
       </div>
+      <div class="tmrw-toolbar">
+        <span id="tmrwChips" style="display:flex;gap:8px;flex-wrap:wrap;">${tmrwChipsHtml()}</span>
+        <input class="input tmrw-search" placeholder="🔍 搜尋工作／人員／備註" value="${esc(window.__tmrw.kw)}" oninput="setTmrwFilter('kw', this.value)">
+        <span class="tmrw-legend"><span><i style="background:var(--amber)"></i>待完成</span><span><i style="background:var(--red)"></i>未完成</span><span><i style="background:var(--green)"></i>已完成</span><span>點狀態可填日期與說明</span></span>
+      </div>
     </div>
-    <div class="tmrw-wrap" style="margin-top:10px;">${tomorrowSiteTable('台中端')}${tomorrowSiteTable('通霄端')}</div>
+    <div class="tmrw-wrap" id="tmrwWrap" style="margin-top:12px;">${tomorrowSiteTable('台中端')}${tomorrowSiteTable('通霄端')}</div>
   </div>`;
-
   const filtered = patrol.filter(p => (window.__filterSite==='全部'||p.site===window.__filterSite) && (!window.__filterDate||p.date===window.__filterDate));
   const rows = filtered.map(p => {
     const [label, color] = STATUS_MAP[p.status] || STATUS_MAP.pending;
@@ -1840,14 +1955,19 @@ function renderWorklog() {
 }
 
 async function addTomorrow(site) {
-  const task = document.getElementById('tw-task').value.trim();
+  let task = document.getElementById('tw-task').value.trim();
   const assignee = document.getElementById('tw-assignee').value.trim();
-  if (!task) return;
+  const dateVal = (document.getElementById('tw-date') || {}).value || '';
+  if (!task) { document.getElementById('tw-task').focus(); return; }
+  // 有選日期、而且工作項目前面沒自己打日期 → 自動補上「M/D 」，沿用原本「日期打在最前面」的規則
+  if (dateVal && !/^\d{1,2}\/\d{1,2}/.test(task)) task = `${tmrwMD(dateVal)} ${task}`;
+  window.__twSite = site;
   try {
-    await apiUpsert(SHEET_MAP.tomorrow.sheet, SHEET_MAP.tomorrow.toRow({ site, task, assignee, status: 'pending', date: todayStr() }));
+    await apiUpsert(SHEET_MAP.tomorrow.sheet, SHEET_MAP.tomorrow.toRow({ site, task, assignee, status: 'pending', date: dateVal || todayStr(), note: '', doneDate: '' }));
     await reloadOne('tomorrow');
-  } catch (err) { alert('新增失敗：' + err); }
-  render();
+  } catch (err) { alert('新增失敗：' + err); return; }
+  renderKeepTmrw();
+  const t = document.getElementById('tw-task'); if (t) t.focus();
 }
 async function cycleTomorrow(id) {
   const it = DB.tomorrow.find(r => r.id === id);
@@ -1858,18 +1978,86 @@ async function cycleTomorrow(id) {
     await apiUpsert(SHEET_MAP.tomorrow.sheet, SHEET_MAP.tomorrow.toRow({ ...it, status: nextStatus }));
     await reloadOne('tomorrow');
   } catch (err) { alert('更新失敗：' + err); }
-  render();
+  renderKeepTmrw();
 }
+function confirmDelTomorrow(id) {
+  const it = DB.tomorrow.find(r => r.id === id);
+  confirmDialog(`確定要刪除這筆工作項目嗎？<br><span class="text-dim" style="font-size:12px;">${esc(it ? it.task : '')}</span>`, `doDelTomorrow('${id}')`);
+}
+async function doDelTomorrow(id) { closeModal(); await delTomorrow(id); }
 async function delTomorrow(id) {
   try { await apiDelete(SHEET_MAP.tomorrow.sheet, id); await reloadOne('tomorrow'); }
   catch (err) { alert('刪除失敗：' + err); }
-  render();
+  renderKeepTmrw();
 }
+
+/* ── 狀態設定小視窗：點狀態膠囊 → 選 已完成／未完成／待完成、選日期、寫說明 ── */
+let __tmrwPop = { id: null, status: null };
+function openTmrwPop(id, anchor) {
+  closeTmrwPop();
+  const it = DB.tomorrow.find(r => r.id === id); if (!it) return;
+  const cur = tmrwStatusOf(it);
+  // 待完成的項目點開時，預設選「已完成」＋今天日期，最常見的操作只要再按一下「儲存」
+  __tmrwPop = { id, status: cur === 'pending' ? 'done' : cur };
+  const { label, text } = splitTomorrowDate(it);
+  const pop = document.createElement('div'); pop.className = 'tmrw-pop'; pop.id = 'tmrwPop';
+  pop.innerHTML = `
+    <div class="tmrw-pop-title"><span>${esc(label)}</span>${esc(text)}</div>
+    <div class="tmrw-seg">${['done','incomplete','pending'].map(s => `<button type="button" data-s="${s}" class="${s}" onclick="setTmrwPopStatus('${s}')">${TMRW_STATUS[s].sym} ${TMRW_STATUS[s].label}</button>`).join('')}</div>
+    <label class="field" id="tmrwPopDateWrap"><span class="field-label" id="tmrwPopDateLabel">完成日期</span><input class="input" type="date" id="tmrwPopDate" value="${esc(it.doneDate || todayStr())}"></label>
+    <label class="field"><span class="field-label">說明／備註（選填）</span><textarea class="input" id="tmrwPopNote" placeholder="例如：已更換鏡頭；待廠商報價；改至 12/20 處理…">${esc(it.note || '')}</textarea></label>
+    <div class="row-end" style="margin-top:0;"><span class="tmrw-pop-hint">Ctrl+Enter 儲存</span><button class="btn ghost small" onclick="closeTmrwPop()">取消</button><button class="btn primary small" id="tmrwPopSave" onclick="saveTmrwPop()">儲存</button></div>`;
+  document.body.appendChild(pop);
+  setTmrwPopStatus(__tmrwPop.status);
+  // 定位在膠囊下方（靠右對齊），超出視窗就往上翻
+  const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = r.right - pw, top = r.bottom + 6;
+  if (top + ph > window.innerHeight - 8) top = r.top - ph - 6;
+  pop.style.left = Math.max(8, Math.min(left, window.innerWidth - pw - 8)) + 'px';
+  pop.style.top = Math.max(8, top) + 'px';
+  pop.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeTmrwPop(); }
+    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveTmrwPop(); }
+  });
+  setTimeout(() => document.addEventListener('mousedown', tmrwPopOutside), 0);
+  window.addEventListener('resize', closeTmrwPop, { once: true });
+  const c = document.querySelector('.content'); if (c) c.addEventListener('scroll', closeTmrwPop, { once: true });
+  setTimeout(() => { const n = document.getElementById('tmrwPopNote'); if (n) n.focus(); }, 0);
+}
+function tmrwPopOutside(e) { const p = document.getElementById('tmrwPop'); if (p && !p.contains(e.target)) closeTmrwPop(); }
+function closeTmrwPop() {
+  const p = document.getElementById('tmrwPop'); if (p) p.remove();
+  document.removeEventListener('mousedown', tmrwPopOutside);
+}
+function setTmrwPopStatus(s) {
+  __tmrwPop.status = s;
+  document.querySelectorAll('#tmrwPop .tmrw-seg button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  const w = document.getElementById('tmrwPopDateWrap'); if (w) w.style.display = s === 'pending' ? 'none' : '';
+  const l = document.getElementById('tmrwPopDateLabel'); if (l) l.textContent = s === 'incomplete' ? '確認日期' : '完成日期';
+}
+async function saveTmrwPop() {
+  const it = DB.tomorrow.find(r => r.id === __tmrwPop.id); if (!it) { closeTmrwPop(); return; }
+  const status = __tmrwPop.status;
+  const doneDate = status === 'pending' ? '' : (document.getElementById('tmrwPopDate').value || todayStr());
+  const note = document.getElementById('tmrwPopNote').value.trim();
+  const btn = document.getElementById('tmrwPopSave'); if (btn) { btn.disabled = true; btn.textContent = '儲存中...'; }
+  try {
+    await apiUpsert(SHEET_MAP.tomorrow.sheet, SHEET_MAP.tomorrow.toRow({ ...it, status, doneDate, note }));
+    await reloadOne('tomorrow');
+  } catch (err) {
+    alert('儲存失敗：' + err);
+    if (btn) { btn.disabled = false; btn.textContent = '儲存'; }
+    return;
+  }
+  closeTmrwPop(); renderKeepTmrw();
+}
+
 // 編輯「明日預計工作」既有項目：日期還是打在工作項目文字最前面（跟新增時一樣的規則），
 // 改完儲存後畫面會重新依日期排序。
 function showTomorrowForm(id) {
   const item = DB.tomorrow.find(r => r.id === id);
   if (!item) return;
+  const st = tmrwStatusOf(item);
   openModal('編輯明日預計工作', `
     <div class="form-grid">
       <input type="hidden" id="twe-id" value="${esc(item.id)}">
@@ -1880,10 +2068,12 @@ function showTomorrowForm(id) {
       <label class="field"><span class="field-label mono">工作項目（可在最前面打上日期，例如 9/30 ...）</span><textarea class="input" id="twe-task">${esc(item.task)}</textarea></label>
       <label class="field"><span class="field-label mono">負責人員（選填）</span><input class="input" id="twe-assignee" value="${esc(item.assignee)}"></label>
       <label class="field"><span class="field-label mono">狀態</span><select class="input" id="twe-status">
-        <option value="pending" ${item.status==='pending'?'selected':''}>待完成</option>
-        <option value="done" ${item.status==='done'?'selected':''}>已完成</option>
-        <option value="incomplete" ${item.status==='incomplete'?'selected':''}>未完成</option>
+        <option value="pending" ${st==='pending'?'selected':''}>待完成</option>
+        <option value="done" ${st==='done'?'selected':''}>已完成</option>
+        <option value="incomplete" ${st==='incomplete'?'selected':''}>未完成</option>
       </select></label>
+      <label class="field"><span class="field-label mono">完成／確認日期（待完成可留空）</span><input class="input" type="date" id="twe-done" value="${esc(item.doneDate||'')}"></label>
+      <label class="field"><span class="field-label mono">說明／備註（選填）</span><textarea class="input" id="twe-note">${esc(item.note||'')}</textarea></label>
       <div class="row-end"><button class="btn primary" id="twe-save-btn" onclick="saveTomorrowEdit(this)">儲存</button></div>
     </div>`);
 }
@@ -1893,12 +2083,15 @@ async function saveTomorrowEdit(btn) {
   if (!item) { closeModal(); return; }
   const task = document.getElementById('twe-task').value.trim();
   if (!task) { alert('請填寫工作項目'); return; }
+  const status = document.getElementById('twe-status').value;
   const rec = {
     ...item,
     site: document.getElementById('twe-site').value,
     task,
     assignee: document.getElementById('twe-assignee').value.trim(),
-    status: document.getElementById('twe-status').value,
+    status,
+    doneDate: status === 'pending' ? '' : (document.getElementById('twe-done').value || todayStr()),
+    note: document.getElementById('twe-note').value.trim(),
   };
   const original = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '儲存中...'; }
@@ -1910,7 +2103,7 @@ async function saveTomorrowEdit(btn) {
     if (btn) { btn.disabled = false; btn.textContent = original; }
     return;
   }
-  closeModal(); render();
+  closeModal(); renderKeepTmrw();
 }
 async function cyclePatrol(id) {
   const it = DB.patrol.find(r => r.id === id);
@@ -3168,7 +3361,7 @@ async function doDelLink(id) {
 function exportExcel() {
   const wb = XLSX.utils.book_new();
   const patrol = DB.patrol.map(p => ({日期:p.date,地點:p.site,人員:p.personnel,時段:p.timeRange,巡檢項目:p.items,狀態:p.status,異常說明:p.abnormalNote,處理結果:p.handledResult,簽核人:p.signer}));
-  const tomorrow = DB.tomorrow.map(t => ({日期:t.date,地點:t.site,工作項目:t.task,負責人員:t.assignee,狀態:t.status}));
+  const tomorrow = DB.tomorrow.map(t => ({日期:t.date,地點:t.site,工作項目:t.task,負責人員:t.assignee,狀態:t.status,完成日期:t.doneDate||'',備註:t.note||''}));
   const poeChecks = DB.poeChecks.map(p => ({日期:p.date,窗口:p.inspector,地點:p.site,項目:p.item,結果:p.result,缺失事項:p.defect,改善期限:p.deadline,改善狀態:p.improveStatus,附件連結:p.fileUrl,附件檔名:p.fileName}));
   const poeExtra = DB.poeExtra.map(e => ({日期:e.date,窗口:e.inspector,說明:e.description,附件連結:e.fileUrl,附件檔名:e.fileName}));
   const equipT = DB.equipTaichung.map(e => ({類別:e.category,名稱:e.name,位置:e.location,型號:e.model,安裝日期:e.installDate,保固期限:e.warranty,最近維護:e.lastMaintenance,狀態:e.status,負責廠商:e.vendor,備註:e.note}));
@@ -3194,7 +3387,7 @@ async function importExcel(event) {
   function sheetJson(name) { return wb.Sheets[name] ? XLSX.utils.sheet_to_json(wb.Sheets[name]) : []; }
 
   const patrol = sheetJson('工作日誌').map(r => ({ date: r['日期'], site: r['地點'], personnel: r['人員'], timeRange: r['時段'], items: r['巡檢項目'], status: r['狀態'], abnormalNote: r['異常說明'], handledResult: r['處理結果'], signer: r['簽核人'] }));
-  const tomorrow = sheetJson('明日預計工作').map(r => ({ date: r['日期'], site: r['地點'], task: r['工作項目'], assignee: r['負責人員'], status: r['狀態'] || 'pending' }));
+  const tomorrow = sheetJson('明日預計工作').map(r => ({ date: r['日期'], site: r['地點'], task: r['工作項目'], assignee: r['負責人員'], status: r['狀態'] || 'pending', doneDate: r['完成日期'] || '', note: r['備註'] || '' }));
   const poeChecks = sheetJson('POE抽查日誌').map(r => ({ date: r['日期'], inspector: r['窗口'], site: r['地點'], item: r['項目'], result: r['結果'], defect: r['缺失事項'], deadline: r['改善期限'], improveStatus: r['改善狀態'] }));
   const poeExtra = sheetJson('POE其他需求').map(r => ({ date: r['日期'], inspector: r['窗口'], description: r['說明'] }));
   const equipT = sheetJson('台中端').map(r => ({ category: r['類別'], name: r['名稱'], location: r['位置'], model: r['型號'], installDate: r['安裝日期'], warranty: r['保固期限'], lastMaintenance: r['最近維護'], status: r['狀態'] || 'normal', vendor: r['負責廠商'], note: r['備註'] }));
