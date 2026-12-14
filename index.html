@@ -257,7 +257,7 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 .dash-duty-day { background: var(--bg-panel-2); border: 1px solid transparent; border-radius: 6px; padding: 6px; min-height: 74px; display: flex; flex-direction: column; gap: 3px; }
 .dash-duty-day.wkend { background: rgba(255,176,32,.08); }
 .dash-duty-day.today { border-color: var(--accent); background: rgba(79,124,255,.08); }
-.dash-duty-head { font-size: 11.5px; font-weight: 600; display: flex; justify-content: space-between; color: var(--text); }
+.dash-duty-head { font-size: 11.5px; font-weight: 600; display: flex; justify-content: space-between; gap: 4px; color: var(--text); white-space: nowrap; flex-wrap: wrap; }
 .dash-duty-head span { color: var(--text-dim); font-weight: 400; font-family: monospace; }
 .dash-duty-name { font-size: 11.5px; display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .dash-duty-name i { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
@@ -283,6 +283,80 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 .dash-mini-row { display: flex; gap: 10px; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
 .dash-mini-row:last-child { border-bottom: none; }
 .dash-mini-row .mono { width: 40px; flex-shrink: 0; color: var(--text-dim); }
+/* ===== v2：同步狀態、提示、巡檢、回報、片語、定期、現場通報 ===== */
+.sync-badge { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-family: inherit; color: var(--text-dim); }
+.sync-badge.ok { color: #0B8F63; } .sync-badge.err { color: #D93C42; border-color: rgba(255,90,95,.45); }
+.sync-badge.new { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.sync-badge.busy { color: var(--accent); }
+.sync-spin { width: 10px; height: 10px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: uploadSpin .7s linear infinite; }
+@keyframes uploadSpin { to { transform: rotate(360deg); } }
+#toastBox { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 120; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { position: relative; overflow: hidden; pointer-events: auto; display: flex; align-items: center; gap: 12px; background: #1E2235; color: #fff; padding: 10px 12px 10px 16px; border-radius: 10px; font-size: 13px; box-shadow: 0 10px 28px rgba(0,0,0,.25); animation: toastIn .2s ease; max-width: 92vw; }
+.toast.ok { background: #0F5F47; } .toast.err { background: #8E2327; }
+.toast.out { opacity: 0; transform: translateY(8px); transition: all .2s; }
+.toast-act { background: none; border: none; color: #8FB0FF; font-weight: 700; cursor: pointer; font-size: 13px; padding: 2px 4px; font-family: inherit; }
+.toast-x { background: none; border: none; color: rgba(255,255,255,.55); cursor: pointer; font-size: 12px; }
+.toast-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: rgba(255,255,255,.45); width: 100%; animation: toastBar linear forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } }
+@keyframes toastBar { from { width: 100%; } to { width: 0; } }
+.worklog-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.patrol-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 900px) { .patrol-grid { grid-template-columns: 1fr; } }
+.patrol-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; border-top: 4px solid; }
+.patrol-card.tc { border-top-color: #3863E8; } .patrol-card.tx { border-top-color: #E08A00; }
+.patrol-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.patrol-site { font-weight: 700; font-size: 15px; }
+.pstate { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
+.pstate.todo { color: #A86F00; border-color: rgba(255,176,32,.55); background: rgba(255,176,32,.1); }
+.pstate.ok { color: #0B8F63; border-color: rgba(16,185,129,.45); background: rgba(16,185,129,.08); }
+.pstate.bad { color: #D93C42; border-color: rgba(255,90,95,.45); background: rgba(255,90,95,.07); }
+.patrol-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.pchip { font-size: 12px; padding: 3px 9px; border-radius: 6px; background: var(--bg-panel-2); color: var(--text-dim); }
+.pchip.ok { background: rgba(16,185,129,.09); color: #0B8F63; } .pchip.bad { background: rgba(255,90,95,.1); color: #D93C42; font-weight: 600; }
+.patrol-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.patrol-photos { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.patrol-photos img { width: 52px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; }
+.patrol-photos .ph { position: relative; }
+.patrol-photos .ph b { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: #1E2235; color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.patrol-hist { max-height: 460px; overflow-y: auto; }
+.patrol-row { cursor: pointer; } .patrol-row:hover td { background: #F7F9FD; }
+.site-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.site-dot.tc { background: #3863E8; } .site-dot.tx { background: #E08A00; }
+.pf-list { display: flex; flex-direction: column; gap: 6px; }
+.pf-item { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.pf-item.bad { border-color: rgba(255,90,95,.5); background: rgba(255,90,95,.04); }
+.pf-item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pf-name { font-size: 13.5px; font-weight: 600; }
+.rpt-opts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 12.5px; }
+.rpt-opts label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+.rpt-text { min-height: 320px !important; font-size: 13px; line-height: 1.65; font-family: inherit; }
+.qp-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.qp-label { font-size: 11.5px; color: var(--text-dim); margin-right: 2px; }
+.qp-chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 11px; font-size: 12px; cursor: pointer; color: var(--text); font-family: inherit; }
+.qp-chip:hover { border-color: var(--accent); color: var(--accent); }
+.qp-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.qp-chip.ghost { color: var(--text-dim); border-style: dashed; }
+.rc-list { display: flex; flex-direction: column; gap: 6px; }
+.rc-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.rc-row.off { opacity: .5; }
+.rc-switch { font-size: 12px; display: flex; gap: 4px; align-items: center; color: var(--text-dim); }
+.rc-add { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed var(--line); }
+.rc-add .input { width: auto; }
+.rp-wrap { max-width: 620px; margin: 0 auto; }
+.rp-card { display: flex; flex-direction: column; gap: 14px; border-radius: 12px; padding: 18px; }
+.rp-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rp-seg button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; color: var(--text-dim); font-family: inherit; }
+.rp-seg button.on.tc { background: #3863E8; color: #fff; border-color: #3863E8; }
+.rp-seg button.on.tx { background: #E08A00; color: #fff; border-color: #E08A00; }
+.rp-big { font-size: 15px !important; padding: 11px 12px !important; }
+.rp-types { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-types .qp-chip { padding: 7px 13px; font-size: 13px; }
+.rp-photo-btn { display: flex; align-items: center; justify-content: center; border: 2px dashed var(--line); border-radius: 10px; padding: 16px; font-size: 15px; color: var(--accent); cursor: pointer; background: var(--bg-void); }
+.rp-photo-btn:hover { border-color: var(--accent); }
+.rp-submit { justify-content: center; padding: 14px; font-size: 16px; border-radius: 10px; }
+.rp-recent { display: flex; flex-direction: column; gap: 8px; }
+.rp-item { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+@media (max-width: 700px) { .rc-add .input { width: 100% !important; flex: 1 1 100%; } .tmrw-legend { display: none; } }
 .inline-add { display: flex; flex-direction: column; gap: 8px; background: var(--bg-panel-2); padding: 12px; border-radius: 4px; margin-top: 8px; }
 
 .cal-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 14px; }
@@ -402,6 +476,7 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
         <button class="btn small ghost" onclick="document.getElementById('importFile').click()">匯入Excel</button>
         <input type="file" id="importFile" accept=".xlsx" style="display:none" onchange="importExcel(event)">
       </div>
+      <button class="sync-badge" id="syncBadge" onclick="syncBadgeClick()"></button>
       <div class="clock mono" id="clockBox"></div>
     </div>
   </div>
@@ -520,6 +595,149 @@ async function apiUploadFile(file, subfolder, oldFileUrl) {
   }
 }
 
+/* ============================= v2：加速＋人性化操作的核心工具 =============================
+   1. 暫存（快取）：上次讀到的資料存在這台電腦，下次打開先秒顯示，背景再同步雲端最新資料
+   2. 背景寫入：修改既有資料時畫面先更新，背景依序寫進試算表；失敗會自動還原並提醒
+   3. 刪除可復原：刪除後底部出現「復原」，6 秒內可以救回，時間到才真的刪除
+   4. 設定存放：常用片語、巡檢項目、定期工作存在「工作事項分類表設定」分頁，大家共用
+=========================================================================================== */
+async function apiPost(payload, opts) {
+  const res = await fetch(API_URL, Object.assign({ method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }, opts || {}));
+  const json = await res.json();
+  if (!json.ok) throw new Error(json.error || '寫入失敗');
+  return json.data;
+}
+function apiUpsertQuiet(sheet, record) { return apiPost({ action: 'upsert', book: BOOK, sheet, record, user: getCurrentUser() }); }
+function apiDeleteQuiet(sheet, id) { return apiPost({ action: 'delete', book: BOOK, sheet, id }); }
+
+// ── 暫存 ──
+const CACHE_KEY = 'cctv-cache-v2';
+function saveCache() {
+  clearTimeout(saveCache.t);
+  saveCache.t = setTimeout(() => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), db: DB })); } catch (e) {} }, 400);
+}
+function loadCache() { try { const s = localStorage.getItem(CACHE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+
+// ── 右上角同步狀態 ──
+let __sync = { state: 'idle', at: null, pending: 0 };
+function setSync(st) { if (st) __sync.state = st; drawSync(); }
+function drawSync() {
+  const el = document.getElementById('syncBadge'); if (!el) return;
+  const t = __sync.at ? `${String(__sync.at.getHours()).padStart(2,'0')}:${String(__sync.at.getMinutes()).padStart(2,'0')}` : '';
+  let html, cls;
+  if (__sync.pending > 0) { cls = 'busy'; html = `<span class="sync-spin"></span>儲存中（${__sync.pending}）`; }
+  else if (__sync.state === 'syncing') { cls = 'busy'; html = '<span class="sync-spin"></span>同步中…'; }
+  else if (__sync.state === 'new') { cls = 'new'; html = '● 有新資料，點此更新'; }
+  else if (__sync.state === 'error') { cls = 'err'; html = '⚠ 無法連線，顯示暫存資料'; }
+  else { cls = 'ok'; html = `● 已同步 ${t}`; }
+  el.className = 'sync-badge ' + cls; el.innerHTML = html;
+  el.title = __sync.state === 'new' ? '雲端有其他人更新的資料' : '點一下重新同步雲端資料';
+}
+function syncBadgeClick() {
+  if (__sync.state === 'new' && window.__freshDB) { applyFreshDB(true); return; }
+  syncNow();
+}
+
+// ── 背景寫入佇列（依序送出，避免同一筆快速連點時先後順序錯亂） ──
+let __writeQ = Promise.resolve();
+function bgWrite(fn, onFail) {
+  __sync.pending++; drawSync();
+  __writeQ = __writeQ.then(fn).then(() => { __sync.at = new Date(); }, err => {
+    if (onFail) onFail();
+    showToast('⚠ 儲存失敗，已還原：' + (err && err.message || err), { tone: 'err', duration: 7000 });
+  }).finally(() => { __sync.pending--; drawSync(); });
+  return __writeQ;
+}
+window.addEventListener('beforeunload', e => {
+  flushPendingDeletes();
+  if (__sync.pending > 0) { e.preventDefault(); e.returnValue = '還有資料正在儲存，確定要離開嗎？'; }
+});
+
+// 存一筆資料：既有資料 → 畫面先更新、背景寫入；新資料 → 送出後取得編號再加入畫面
+async function saveRec(type, rec, opts) {
+  opts = opts || {};
+  const map = SHEET_MAP[type];
+  if (rec.id) {
+    const arr = DB[type], idx = arr.findIndex(r => r.id === rec.id), prev = idx >= 0 ? arr[idx] : null;
+    if (idx >= 0) arr[idx] = rec; else arr.push(rec);
+    saveCache(); if (!opts.noRender) renderKeep();
+    bgWrite(() => apiUpsertQuiet(map.sheet, map.toRow(rec)), () => {
+      const i = DB[type].findIndex(r => r.id === rec.id);
+      if (prev) { if (i >= 0) DB[type][i] = prev; } else if (i >= 0) DB[type].splice(i, 1);
+      saveCache(); renderKeep();
+    });
+    return rec;
+  }
+  __sync.pending++; drawSync();
+  let data;
+  try { data = await apiUpsertQuiet(map.sheet, map.toRow(rec)); __sync.at = new Date(); }
+  finally { __sync.pending--; drawSync(); }
+  const idFromServer = data && typeof data === 'object' ? (data[map.idCol] || (data.record && data.record[map.idCol]) || data.id) : null;
+  let saved = null;
+  if (idFromServer) { saved = Object.assign({}, rec, { id: String(idFromServer) }); DB[type].push(saved); }
+  else { await reloadOne(type); }
+  saveCache(); if (!opts.noRender) renderKeep();
+  return saved;
+}
+
+// ── 刪除可復原 ──
+const __pendingDel = new Map();
+function softDelete(type, id, label, opts) {
+  opts = opts || {};
+  const arr = DB[type], idx = arr.findIndex(r => r.id === id); if (idx < 0) return;
+  const rec = arr[idx]; arr.splice(idx, 1);
+  closeModal(); saveCache(); renderKeep(); if (opts.after) opts.after();
+  const key = type + ':' + id;
+  const restore = () => { DB[type].splice(Math.min(idx, DB[type].length), 0, rec); saveCache(); renderKeep(); if (opts.after) opts.after(); };
+  const commit = () => {
+    if (!__pendingDel.has(key)) return; __pendingDel.delete(key);
+    bgWrite(() => apiDeleteQuiet(SHEET_MAP[type].sheet, id), restore);
+  };
+  const timer = setTimeout(commit, 6000);
+  __pendingDel.set(key, { sheet: SHEET_MAP[type].sheet, id, timer });
+  showToast(`🗑 已刪除「${esc(String(label || '').slice(0, 26))}」`, { action: '復原', duration: 6000, onAction: () => { clearTimeout(timer); __pendingDel.delete(key); restore(); } });
+}
+function flushPendingDeletes() {
+  __pendingDel.forEach(p => { clearTimeout(p.timer); try { apiPost({ action: 'delete', book: BOOK, sheet: p.sheet, id: p.id }, { keepalive: true }); } catch (e) {} });
+  __pendingDel.clear();
+}
+
+// ── 底部提示（可帶「復原」按鈕） ──
+function showToast(html, o) {
+  o = o || {};
+  let box = document.getElementById('toastBox');
+  if (!box) { box = document.createElement('div'); box.id = 'toastBox'; document.body.appendChild(box); }
+  const t = document.createElement('div'); t.className = 'toast ' + (o.tone || '');
+  const dur = o.duration || 3500;
+  t.innerHTML = `<span class="toast-msg">${html}</span>${o.action ? `<button class="toast-act">${o.action}</button>` : ''}<button class="toast-x" title="關閉">✕</button><i class="toast-bar" style="animation-duration:${dur}ms"></i>`;
+  const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 200); };
+  if (o.action) t.querySelector('.toast-act').onclick = () => { close(); o.onAction && o.onAction(); };
+  t.querySelector('.toast-x').onclick = close;
+  box.appendChild(t); setTimeout(close, dur);
+}
+
+// ── 共用設定（存在「工作事項分類表設定」分頁，每個設定一列） ──
+const SETTINGS_SHEET = '工作事項分類表設定';
+async function apiListSettings() {
+  const rows = await apiList(SETTINGS_SHEET);
+  const o = {};
+  rows.forEach(r => { const k = r['設定ID']; if (!k || k === 'checklist_state') return; try { o[k] = JSON.parse(r['資料內容']); } catch (e) { o[k] = r['資料內容']; } });
+  return o;
+}
+function getSetting(key, def) { return (DB.settings && DB.settings[key] != null) ? DB.settings[key] : def; }
+function saveSetting(key, val) {
+  const prev = DB.settings[key]; DB.settings[key] = val; saveCache();
+  return bgWrite(() => apiUpsertQuiet(SETTINGS_SHEET, { '設定ID': key, '資料內容': JSON.stringify(val) }), () => { DB.settings[key] = prev; saveCache(); });
+}
+
+// 重畫時保留各清單自己的捲動位置
+function renderKeep() {
+  const sels = ['.tmrw-col', '.monitor-list', '.patrol-hist'], sc = {};
+  sels.forEach(s => document.querySelectorAll(s).forEach((c, i) => sc[s + i + (c.dataset.site || '')] = c.scrollTop));
+  render();
+  sels.forEach(s => document.querySelectorAll(s).forEach((c, i) => { const v = sc[s + i + (c.dataset.site || '')]; if (v != null) c.scrollTop = v; }));
+}
+
 /* ============================= 處理中提示模塊 ============================= */
 // 任何跟 Google 試算表/雲端硬碟溝通的動作（存檔、刪除、上傳檔案…）都會顯示這個
 // 浮動提示，讓使用者知道「系統正在處理」而不是網頁當掉了。用計數器處理同時有
@@ -565,17 +783,17 @@ const GPS_FILE_NUM_MAP = [{"file": "IMG_6404", "num": "TW24100111"}, {"file": "I
 
 const SHEET_MAP = {
   patrol: { sheet: '工作日誌', idCol: '紀錄ID',
-    toRow: r => ({ '紀錄ID': r.id||'', '日期': r.date, '地點': r.site, '巡檢人員': r.personnel, '巡檢時段': r.timeRange, '巡檢項目': r.items, '設備狀態': r.status, '異常說明': r.abnormalNote, '處理方式與結果': r.handledResult, '簽核人': r.signer }),
-    fromRow: s => ({ id: s['紀錄ID'], date: cleanDate(s['日期']), site: s['地點'], personnel: s['巡檢人員'], timeRange: s['巡檢時段'], items: s['巡檢項目'], status: s['設備狀態'], abnormalNote: s['異常說明'], handledResult: s['處理方式與結果'], signer: s['簽核人'] }) },
+    toRow: r => ({ '紀錄ID': r.id||'', '日期': r.date, '地點': r.site, '巡檢人員': r.personnel, '巡檢時段': r.timeRange, '巡檢項目': r.items, '設備狀態': r.status, '異常說明': r.abnormalNote, '處理方式與結果': r.handledResult, '簽核人': r.signer, '照片連結': (r.photos||[]).join(',') }),
+    fromRow: s => ({ id: s['紀錄ID'], date: cleanDate(s['日期']), site: s['地點'], personnel: s['巡檢人員'], timeRange: s['巡檢時段'], items: s['巡檢項目'], status: s['設備狀態'], abnormalNote: s['異常說明'], handledResult: s['處理方式與結果'], signer: s['簽核人'], photos: String(s['照片連結']||'').split(',').map(x=>x.trim()).filter(Boolean) }) },
   tomorrow: { sheet: '明日預計工作', idCol: '項目ID',
     // 「備註」「完成日期」為新增欄位：打勾／打叉時可填說明與日期（試算表分頁第一列需有這兩個標題）
     // 若試算表沒有「備註」「完成日期」欄位，Apps Script 會直接丟掉這兩個值；
     // 所以另外把它們打包進原本就有的「狀態」欄（格式：done|2026-12-14|說明文字），確保一定存得到。
-    toRow: r => ({ '項目ID': r.id||'', '日期': r.date, '地點': r.site, '工作項目': r.task, '負責人員': r.assignee, '狀態': packTmrwStatus(r), '備註': r.note||'', '完成日期': r.doneDate||'' }),
+    toRow: r => ({ '項目ID': r.id||'', '日期': r.date, '地點': r.site, '工作項目': r.task, '負責人員': r.assignee, '狀態': packTmrwStatus(r), '備註': r.note||'', '完成日期': r.doneDate||'', '照片連結': (r.photos||[]).join(',') }),
     fromRow: s => {
       const pk = unpackTmrwStatus(s['狀態']);
       const colNote = s['備註']!=null ? String(s['備註']) : '', colDate = localDateStr(s['完成日期']);
-      return { id: s['項目ID'], date: cleanDate(s['日期']), site: s['地點'], task: s['工作項目'], assignee: s['負責人員'], status: pk.status, note: colNote || pk.note, doneDate: colDate || pk.doneDate };
+      return { id: s['項目ID'], date: cleanDate(s['日期']), site: s['地點'], task: s['工作項目'], assignee: s['負責人員'], status: pk.status, note: colNote || pk.note, doneDate: colDate || pk.doneDate, photos: String(s['照片連結']||'').split(',').map(x=>x.trim()).filter(Boolean) };
     } },
   poeChecks: { sheet: 'POE抽查日誌', idCol: '紀錄ID',
     toRow: r => ({ '紀錄ID': r.id||'', '抽查日期': r.date, '監造單位窗口': r.inspector, '抽查地點': r.site, '抽查項目': r.item, '抽查結果': r.result, '缺失事項': r.defect, '改善期限': r.deadline, '改善狀態': r.improveStatus, '附件連結': r.fileUrl||'', '附件檔名': r.fileName||'' }),
@@ -649,44 +867,83 @@ async function apiSaveMonitorMonthly(month, filename, fileUrl) {
 }
 
 // 全域資料快取：畫面渲染時直接讀這裡（同步），寫入/刪除成功後才重新從雲端拉取該類型資料
-let DB = { patrol: [], tomorrow: [], poeChecks: [], poeExtra: [], equipTaichung: [], equipTongxiao: [], monitorFiles: {}, monitorMonthly: {}, poeReservation: [], equipMaint: [], gpsDevices: [], duty: [], router: [], routerLog: [], links: [] };
+let DB = { settings: {}, patrol: [], tomorrow: [], poeChecks: [], poeExtra: [], equipTaichung: [], equipTongxiao: [], monitorFiles: {}, monitorMonthly: {}, poeReservation: [], equipMaint: [], gpsDevices: [], duty: [], router: [], routerLog: [], links: [] };
 
-async function loadAllData() {
-  const contentEl = document.getElementById('content');
-  contentEl.innerHTML = '<div class="page"><p class="text-dim">連線 Google 雲端讀取資料中…（若 Google 回應較慢，最長可能需要等候 1 分鐘左右，請耐心稍候）</p></div>';
-  try {
-    // 改成「最多同時 5 個請求」分批讀取（原本是 14 個同時送出，容易讓 Apps Script 卡住、
-    // 部分請求永遠沒回應），搭配 apiList 本身的逾時重試，避免網頁卡在讀取畫面不動。
-    const [patrolRows, tomorrowRows, poeCheckRows, poeExtraRows, equipTRows, equipXRows, monitorObj, monitorMonthlyObj, poeResRows, equipMaintRows, gpsRows, dutyRows, routerRows, linkRows, routerLogRows] = await runLimited([
-      () => apiList('工作日誌'), () => apiList('明日預計工作'), () => apiList('POE抽查日誌'), () => apiList('POE其他需求檔案'),
-      () => apiList('台中端設備清單'), () => apiList('通霄端設備清單'), () => apiListMonitor(), () => apiListMonitorMonthly(),
-      () => apiList('POE預約抽查'), () => apiList('設備維護紀錄'), () => apiList('GPS機台資料表'),
-      () => apiList('監看值班表').catch(() => []), // 若試算表尚未新增「監看值班表」分頁，先以空陣列降級，不中斷其他資料讀取
-      () => apiList('路由器更換表').catch(() => []), // 同上，尚未新增「路由器更換表」分頁時先降級成空陣列
-      () => apiList('附屬網址').catch(() => []), // 同上，尚未新增「附屬網址」分頁時先降級成空陣列
-      () => apiList('路由器更換紀錄').catch(() => []), // 同上，尚未新增「路由器更換紀錄」分頁時先降級成空陣列
-    ], 5);
-    DB.patrol = patrolRows.map(SHEET_MAP.patrol.fromRow);
-    DB.tomorrow = tomorrowRows.map(SHEET_MAP.tomorrow.fromRow);
-    DB.poeChecks = poeCheckRows.map(SHEET_MAP.poeChecks.fromRow);
-    DB.poeExtra = poeExtraRows.map(SHEET_MAP.poeExtra.fromRow);
-    DB.equipTaichung = equipTRows.map(SHEET_MAP.equipTaichung.fromRow);
-    DB.equipTongxiao = equipXRows.map(SHEET_MAP.equipTongxiao.fromRow);
-    DB.monitorFiles = monitorObj;
-    DB.monitorMonthly = monitorMonthlyObj;
-    DB.poeReservation = poeResRows.map(SHEET_MAP.poeReservation.fromRow);
-    DB.equipMaint = equipMaintRows.map(SHEET_MAP.equipMaint.fromRow);
-    DB.gpsDevices = gpsRows.map(SHEET_MAP.gpsDevices.fromRow);
-    DB.duty = dutyRows.map(SHEET_MAP.duty.fromRow);
-    DB.router = routerRows.map(SHEET_MAP.router.fromRow);
-    DB.links = linkRows.map(SHEET_MAP.links.fromRow).sort((a,b) => String(a.createdAt).localeCompare(String(b.createdAt)));
-    DB.routerLog = routerLogRows.map(SHEET_MAP.routerLog.fromRow);
-  } catch (err) {
-    contentEl.innerHTML = `<div class="page"><p class="warn-text">雲端資料讀取失敗：${esc(String(err))}</p><button class="btn primary" onclick="loadAllData()">重試</button></div>`;
-    return;
-  }
-  render();
+// 讀取全部雲端資料，回傳一份新的資料物件（不直接改畫面）
+async function fetchAllData() {
+  // 「最多同時 5 個請求」分批讀取，搭配 apiList 本身的逾時重試，避免 Apps Script 卡住
+  const [patrolRows, tomorrowRows, poeCheckRows, poeExtraRows, equipTRows, equipXRows, monitorObj, monitorMonthlyObj, poeResRows, equipMaintRows, gpsRows, dutyRows, routerRows, linkRows, routerLogRows, settingsObj] = await runLimited([
+    () => apiList('工作日誌'), () => apiList('明日預計工作'), () => apiList('POE抽查日誌'), () => apiList('POE其他需求檔案'),
+    () => apiList('台中端設備清單'), () => apiList('通霄端設備清單'), () => apiListMonitor(), () => apiListMonitorMonthly(),
+    () => apiList('POE預約抽查'), () => apiList('設備維護紀錄'), () => apiList('GPS機台資料表'),
+    () => apiList('監看值班表').catch(() => []),   // 分頁尚未建立時先以空陣列降級，不中斷其他資料讀取
+    () => apiList('路由器更換表').catch(() => []),
+    () => apiList('附屬網址').catch(() => []),
+    () => apiList('路由器更換紀錄').catch(() => []),
+    () => apiListSettings().catch(() => ({})),
+  ], 5);
+  return {
+    patrol: patrolRows.map(SHEET_MAP.patrol.fromRow),
+    tomorrow: tomorrowRows.map(SHEET_MAP.tomorrow.fromRow),
+    poeChecks: poeCheckRows.map(SHEET_MAP.poeChecks.fromRow),
+    poeExtra: poeExtraRows.map(SHEET_MAP.poeExtra.fromRow),
+    equipTaichung: equipTRows.map(SHEET_MAP.equipTaichung.fromRow),
+    equipTongxiao: equipXRows.map(SHEET_MAP.equipTongxiao.fromRow),
+    monitorFiles: monitorObj,
+    monitorMonthly: monitorMonthlyObj,
+    poeReservation: poeResRows.map(SHEET_MAP.poeReservation.fromRow),
+    equipMaint: equipMaintRows.map(SHEET_MAP.equipMaint.fromRow),
+    gpsDevices: gpsRows.map(SHEET_MAP.gpsDevices.fromRow),
+    duty: dutyRows.map(SHEET_MAP.duty.fromRow),
+    router: routerRows.map(SHEET_MAP.router.fromRow),
+    links: linkRows.map(SHEET_MAP.links.fromRow).sort((a,b) => String(a.createdAt).localeCompare(String(b.createdAt))),
+    routerLog: routerLogRows.map(SHEET_MAP.routerLog.fromRow),
+    settings: settingsObj || {},
+  };
 }
+// 使用者正在操作（開著視窗、正在打字）時，不要突然重畫畫面
+function userBusy() {
+  if (document.getElementById('modalBackdrop') || document.getElementById('tmrwPop')) return true;
+  const a = document.activeElement, c = document.getElementById('content');
+  return !!(a && c && c.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.value);
+}
+function applyFreshDB(force) {
+  if (!window.__freshDB) return;
+  if (!force && (userBusy() || __sync.pending > 0)) { setSync('new'); return; }
+  Object.assign(DB, window.__freshDB); window.__freshDB = null;
+  // 尚未真的送出的刪除（還在「復原」時間內），不要被雲端資料又帶回來
+  __pendingDel.forEach((p, key) => { const [type, id] = key.split(':'); if (Array.isArray(DB[type])) DB[type] = DB[type].filter(r => r.id !== id); });
+  saveCache(); setSync('ok'); renderKeep();
+}
+let __syncing = false;
+async function syncNow() {
+  if (__syncing) return; __syncing = true; setSync('syncing');
+  try {
+    window.__freshDB = await fetchAllData();
+    __sync.at = new Date();
+    applyFreshDB(false);
+    runRecurringTasks();
+  } catch (err) {
+    setSync('error');
+    if (!window.__dataShown) document.getElementById('content').innerHTML = `<div class="page"><p class="warn-text">雲端資料讀取失敗：${esc(String(err))}</p><button class="btn primary" onclick="syncNow()">重試</button></div>`;
+  } finally { __syncing = false; }
+}
+// 開啟流程：有暫存就先秒開，背景再同步最新資料；沒有暫存（第一次使用）才顯示讀取中
+async function loadAllData() {
+  const cached = loadCache();
+  if (cached && cached.db) {
+    Object.assign(DB, cached.db);
+    window.__dataShown = true; render();
+  } else {
+    document.getElementById('content').innerHTML = '<div class="page"><p class="text-dim">第一次開啟，正在從 Google 雲端讀取資料…（之後開啟會先顯示暫存資料，幾乎秒開）</p></div>';
+  }
+  await syncNow();
+  window.__dataShown = true;
+}
+// 每 5 分鐘自動同步一次（分頁在前景時），同事更新的資料也會自動出現
+setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && __sync.at && Date.now() - __sync.at > 60000) syncNow(); });
+document.addEventListener('click', () => { if (__sync.state === 'new' && !userBusy() && __sync.pending === 0) setTimeout(() => { if (__sync.state === 'new' && !userBusy()) applyFreshDB(false); }, 300); });
 
 async function reloadOne(type) {
   if (type === 'monitorFiles') { DB.monitorFiles = await apiListMonitor(); return; }
@@ -699,6 +956,7 @@ async function reloadOne(type) {
   const map = SHEET_MAP[type];
   const rows = await apiList(map.sheet);
   DB[type] = rows.map(map.fromRow);
+  saveCache();
 }
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -1568,6 +1826,7 @@ const NAV = [
   { key: 'dashboard', label: '首頁儀表板', floor: { theme: 'lobby' } },
   { key: 'duty', label: '值班排班表', floor: { theme: 'duty' } },
   { key: 'worklog', label: '工作日誌', floor: { theme: 'desks' } },
+  { key: 'report', label: '📱 現場通報', floor: { theme: 'desks' } },
   { key: 'monitor', label: '監看紀錄表', floor: { theme: 'monitors' } },
   { key: 'monitorSummary', label: '監看紀錄表月彙總', floor: { basement: true, theme: 'files' } },
   { key: 'poe', label: 'POE抽查日誌', floor: { theme: 'meet' } },
@@ -1627,6 +1886,7 @@ function render() {
   if (state.page === 'dashboard') c.innerHTML = renderDashboard();
   else if (state.page === 'duty') c.innerHTML = renderDuty();
   else if (state.page === 'worklog') c.innerHTML = renderWorklog();
+  else if (state.page === 'report') { c.innerHTML = renderReport(); rpDraw(); }
   else if (state.page === 'monitor') c.innerHTML = renderMonitor();
   else if (state.page === 'monitorSummary') c.innerHTML = renderMonitorSummary();
   else if (state.page === 'poe') c.innerHTML = renderPoe();
@@ -1693,7 +1953,7 @@ function dashBoard(site) {
     return `<tr class="tmrw-row st-${st}">
       <td class="tmrw-date ${overdue?'overdue':''}">${esc(label)}</td>
       <td class="tmrw-task"><span class="tmrw-task-text">${esc(text)}</span>${it.assignee?`<span class="tmrw-who">${esc(it.assignee)}</span>`:''}${overdue?'<span class="tmrw-tag-overdue">逾期</span>':''}
-        ${it.note ? `<div class="tmrw-note">📝 ${esc(it.note)}</div>` : ''}</td>
+        ${it.note ? `<div class="tmrw-note">📝 ${esc(it.note)}</div>` : ''}${patrolPhotoThumbs(it.photos)}</td>
       <td class="tmrw-status" style="width:120px;"><button class="tmrw-pill ${st}" onclick="openTmrwPop('${it.id}', this)" title="點擊設定狀態、日期與說明">${S.sym} ${S.label}${dd?` <span class="tmrw-pill-date">${dd}</span>`:''}</button></td>
     </tr>`;
   }).join('') || `<tr><td colspan="3" class="tmrw-empty">${tab==='open'||tab==='overdue' ? '🎉 目前沒有需要處理的項目' : '沒有項目'}</td></tr>`;
@@ -1755,7 +2015,7 @@ function renderDashboard() {
       <h1 class="page-title" style="margin:0 0 4px;">${hi}${userName?'，'+esc(userName):''}</h1>
       <div class="text-dim" style="font-size:13px;">${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}（${WD[now.getDay()]}）・今日值班：${dutyToday.length ? dutyToday.map(d => esc(d.person)).join('、') : '<span class="warn-text">未排班</span>'}</div>
     </div>
-    <div class="dash-hero-chips">${patrolPill('台中端')}${patrolPill('通霄端')}</div>
+    <div class="dash-hero-chips">${patrolPill('台中端')}${patrolPill('通霄端')}<button class="btn primary small" onclick="openDailyReport()">📋 今日回報</button></div>
   </div>
 
   <div class="dash-kpis">
@@ -1892,7 +2152,7 @@ async function saveDuty(btn) {
   if (!rec.date || !rec.person) { alert('請填寫日期與值班人員'); return; }
   const originalLabel = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '儲存中...'; }
-  try { await apiUpsert(SHEET_MAP.duty.sheet, SHEET_MAP.duty.toRow(rec)); await reloadOne('duty'); }
+  try { await saveRec('duty', rec); }
   catch (err) {
     alert('儲存失敗：' + err + '\n（若是第一次使用，請確認 Google 試算表已新增「監看值班表」分頁）');
     if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
@@ -1900,7 +2160,7 @@ async function saveDuty(btn) {
   }
   closeModal(); render();
 }
-function confirmDelDuty(id) { confirmDialog('確定要刪除這筆排班嗎？', `doDelDuty('${id}')`); }
+function confirmDelDuty(id) { const r = DB.duty.find(x => x.id === id); softDelete('duty', id, r ? `${r.date} ${r.person}` : '排班'); }
 async function doDelDuty(id) {
   try { await apiDelete(SHEET_MAP.duty.sheet, id); await reloadOne('duty'); }
   catch (err) { alert('刪除失敗：' + err); }
@@ -1968,7 +2228,7 @@ function tomorrowSiteTable(site) {
       <td class="tmrw-date ${overdue?'overdue':''}">${esc(label)}</td>
       <td class="tmrw-task">
         <span class="tmrw-task-text">${esc(text)}</span>${it.assignee?`<span class="tmrw-who">${esc(it.assignee)}</span>`:''}${overdue?'<span class="tmrw-tag-overdue">逾期</span>':''}
-        ${it.note ? `<div class="tmrw-note">📝 ${esc(it.note)}</div>` : ''}
+        ${it.note ? `<div class="tmrw-note">📝 ${esc(it.note)}</div>` : ''}${patrolPhotoThumbs(it.photos)}
       </td>
       <td class="tmrw-status">
         <div class="tmrw-status-line">
@@ -2006,11 +2266,7 @@ function setTmrwFilter(k, v) {
   const c = document.getElementById('tmrwChips'); if (c) c.innerHTML = tmrwChipsHtml();
 }
 // 存檔後重畫整頁，但保留兩欄各自的捲動位置
-function renderKeepTmrw() {
-  const sc = {}; document.querySelectorAll('.tmrw-col').forEach(c => sc[c.dataset.site] = c.scrollTop);
-  render();
-  document.querySelectorAll('.tmrw-col').forEach(c => { if (sc[c.dataset.site] != null) c.scrollTop = sc[c.dataset.site]; });
-}
+function renderKeepTmrw() { renderKeep(); }
 
 function renderWorklog() {
   const patrol = DB.patrol;
@@ -2031,6 +2287,7 @@ function renderWorklog() {
         <input class="input tw-fixed" id="tw-assignee" placeholder="負責人員（選填）" style="width:150px;flex-shrink:0;">
         <button class="btn primary" style="flex-shrink:0;" onclick="addTomorrow(document.getElementById('tw-site').value)">＋新增</button>
       </div>
+      ${qpRowHtml()}
       <div class="tmrw-toolbar">
         <span id="tmrwChips" style="display:flex;gap:8px;flex-wrap:wrap;">${tmrwChipsHtml()}</span>
         <input class="input tmrw-search" placeholder="🔍 搜尋工作／人員／備註" value="${esc(window.__tmrw.kw)}" oninput="setTmrwFilter('kw', this.value)">
@@ -2039,33 +2296,10 @@ function renderWorklog() {
     </div>
     <div class="tmrw-wrap" id="tmrwWrap" style="margin-top:12px;">${tomorrowSiteTable('台中端')}${tomorrowSiteTable('通霄端')}</div>
   </div>`;
-  const filtered = patrol.filter(p => (window.__filterSite==='全部'||p.site===window.__filterSite) && (!window.__filterDate||p.date===window.__filterDate));
-  const rows = filtered.map(p => {
-    const [label, color] = STATUS_MAP[p.status] || STATUS_MAP.pending;
-    return `<tr>
-    <td>${p.date}</td><td>${p.site}</td><td>${esc(p.personnel)}</td><td>${esc(p.timeRange)}</td><td>${esc(p.items)}</td>
-    <td><button class="status-light" onclick="cyclePatrol('${p.id}')"><span class="dot" style="background:${color};box-shadow:0 0 8px ${color}"></span>${label}</button></td>
-    <td>${esc(p.abnormalNote)||'—'}</td><td>${esc(p.signer)}</td>
-    <td><button class="icon-btn danger" onclick="confirmDelPatrol('${p.id}')">🗑</button></td>
-  </tr>`;
-  }).join('') || `<tr><td colspan="9" class="text-dim" style="text-align:center;padding:20px;">尚無紀錄</td></tr>`;
-
   return `
-  <h1 class="page-title">工作日誌</h1>
+  <div class="worklog-title"><h1 class="page-title" style="margin:0;">工作日誌</h1><button class="btn primary" onclick="openDailyReport()">📋 產生今日回報</button></div>
   ${tomorrowWidget}
-  <div class="section-head"><h2 class="section-title">今日巡檢紀錄</h2><button class="btn primary" onclick="showPatrolForm()">＋ 新增紀錄</button></div>
-  <div class="filter-row">
-    <select class="input" style="width:140px" onchange="window.__filterSite=this.value;render()">
-      <option ${window.__filterSite==='全部'?'selected':''}>全部</option>
-      <option ${window.__filterSite==='台中端'?'selected':''}>台中端</option>
-      <option ${window.__filterSite==='通霄端'?'selected':''}>通霄端</option>
-    </select>
-    <input class="input" style="width:160px" type="date" value="${window.__filterDate}" onchange="window.__filterDate=this.value;render()">
-  </div>
-  <div class="table-wrap"><table class="data-table">
-    <thead><tr><th>日期</th><th>地點</th><th>人員</th><th>時段</th><th>巡檢項目</th><th>狀態（點擊切換）</th><th>異常說明</th><th>簽核人</th><th></th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table></div>`;
+  ${renderPatrolSection()}`;
 }
 
 async function addTomorrow(site) {
@@ -2077,8 +2311,7 @@ async function addTomorrow(site) {
   if (dateVal && !/^\d{1,2}\/\d{1,2}/.test(task)) task = `${tmrwMD(dateVal)} ${task}`;
   window.__twSite = site;
   try {
-    await apiUpsert(SHEET_MAP.tomorrow.sheet, SHEET_MAP.tomorrow.toRow({ site, task, assignee, status: 'pending', date: dateVal || todayStr(), note: '', doneDate: '' }));
-    await reloadOne('tomorrow');
+    await saveRec('tomorrow', { site, task, assignee, status: 'pending', date: dateVal || todayStr(), note: '', doneDate: '' });
   } catch (err) { alert('新增失敗：' + err); return; }
   renderKeepTmrw();
   const t = document.getElementById('tw-task'); if (t) t.focus();
@@ -2089,20 +2322,14 @@ async function cycleTomorrow(id) {
   const order = ['pending','done','incomplete'];
   const nextStatus = order[(order.indexOf(it.status)+1) % order.length];
   try {
-    await apiUpsert(SHEET_MAP.tomorrow.sheet, SHEET_MAP.tomorrow.toRow({ ...it, status: nextStatus }));
-    await reloadOne('tomorrow');
+    await saveRec('tomorrow', { ...it, status: nextStatus });
   } catch (err) { alert('更新失敗：' + err); }
   renderKeepTmrw();
 }
-function confirmDelTomorrow(id) {
-  const it = DB.tomorrow.find(r => r.id === id);
-  confirmDialog(`確定要刪除這筆工作項目嗎？<br><span class="text-dim" style="font-size:12px;">${esc(it ? it.task : '')}</span>`, `doDelTomorrow('${id}')`);
-}
+function confirmDelTomorrow(id) { const it = DB.tomorrow.find(r => r.id === id); softDelete('tomorrow', id, it && it.task); }
 async function doDelTomorrow(id) { closeModal(); await delTomorrow(id); }
 async function delTomorrow(id) {
-  try { await apiDelete(SHEET_MAP.tomorrow.sheet, id); await reloadOne('tomorrow'); }
-  catch (err) { alert('刪除失敗：' + err); }
-  renderKeepTmrw();
+  const it = DB.tomorrow.find(r => r.id === id); softDelete('tomorrow', id, it && it.task);
 }
 
 /* ── 狀態設定小視窗：點狀態膠囊 → 選 已完成／未完成／待完成、選日期、寫說明 ── */
@@ -2156,8 +2383,7 @@ async function saveTmrwPop() {
   const note = document.getElementById('tmrwPopNote').value.trim();
   const btn = document.getElementById('tmrwPopSave'); if (btn) { btn.disabled = true; btn.textContent = '儲存中...'; }
   try {
-    await apiUpsert(SHEET_MAP.tomorrow.sheet, SHEET_MAP.tomorrow.toRow({ ...it, status, doneDate, note }));
-    await reloadOne('tomorrow');
+    await saveRec('tomorrow', { ...it, status, doneDate, note });
   } catch (err) {
     alert('儲存失敗：' + err);
     if (btn) { btn.disabled = false; btn.textContent = '儲存'; }
@@ -2210,8 +2436,7 @@ async function saveTomorrowEdit(btn) {
   const original = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '儲存中...'; }
   try {
-    await apiUpsert(SHEET_MAP.tomorrow.sheet, SHEET_MAP.tomorrow.toRow(rec));
-    await reloadOne('tomorrow');
+    await saveRec('tomorrow', rec);
   } catch (err) {
     alert('儲存失敗：' + err);
     if (btn) { btn.disabled = false; btn.textContent = original; }
@@ -2225,50 +2450,408 @@ async function cyclePatrol(id) {
   const order = ['pending','done','incomplete'];
   const nextStatus = order[(order.indexOf(it.status)+1) % order.length];
   try {
-    await apiUpsert(SHEET_MAP.patrol.sheet, SHEET_MAP.patrol.toRow({ ...it, status: nextStatus }));
-    await reloadOne('patrol');
+    await saveRec('patrol', { ...it, status: nextStatus });
   } catch (err) { alert('更新失敗：' + err); }
   render();
 }
 
-function showPatrolForm() {
-  openModal('新增巡檢紀錄', `
+/* ── 巡檢（勾選式）：一鍵全部正常、逐項巡檢、異常拍照、自動建立待辦 ── */
+const DEFAULT_PATROL_ITEMS = {
+  '台中端': ['CCTV 監看畫面', '大螢幕投影設備', '車輛進出辨識機', '貨櫃哨口三叉機', '柵欄機', '門禁系統'],
+  '通霄端': ['CCTV 監看畫面', '大螢幕投影設備', '剪刀門管制系統', '貨櫃哨口三叉機', '紅外線系統', '門禁系統'],
+};
+function patrolItemsOf(site) { const s = getSetting('patrol_items', null); return (s && s[site] && s[site].length) ? s[site] : DEFAULT_PATROL_ITEMS[site]; }
+// 「巡檢項目」欄位的存法：大螢幕投影設備✓、三叉機✕（舊資料是自由文字，也能正常顯示）
+function parsePatrolItems(str) {
+  return String(str || '').split(/[、,，]/).map(t => t.trim()).filter(Boolean).map(t => {
+    const last = t.slice(-1);
+    return last === '✓' || last === '✕' ? { name: t.slice(0, -1).trim(), ok: last === '✓' } : { name: t, ok: null };
+  });
+}
+function nowHM() { const d = new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function currentUserName() { try { return localStorage.getItem('cctv-current-user') || ''; } catch (e) { return ''; } }
+function patrolPhotoThumbs(photos) {
+  return (photos || []).length ? `<div class="patrol-photos">${photos.map(u => `<img src="${toImageThumb(u, 160)}" loading="lazy" onerror="handleImgError(this)" onclick="event.stopPropagation();showLightbox('${u}')">`).join('')}</div>` : '';
+}
+function patrolChips(p) {
+  const items = parsePatrolItems(p.items);
+  return items.map(it => `<span class="pchip ${it.ok === true ? 'ok' : it.ok === false ? 'bad' : ''}">${it.ok === true ? '✓' : it.ok === false ? '✕' : '•'} ${esc(it.name)}</span>`).join('');
+}
+function patrolCard(site) {
+  const today = todayStr();
+  const recs = DB.patrol.filter(p => p.date === today && p.site === site).sort((a, b) => String(b.timeRange||'').localeCompare(String(a.timeRange||'')));
+  const cls = site === '台中端' ? 'tc' : 'tx';
+  if (!recs.length) {
+    return `<div class="patrol-card ${cls}">
+      <div class="patrol-card-head"><span class="patrol-site">${site}</span><span class="pstate todo">今日尚未巡檢</span></div>
+      <div class="patrol-chips">${patrolItemsOf(site).map(n => `<span class="pchip">${esc(n)}</span>`).join('')}</div>
+      <div class="patrol-actions">
+        <button class="btn primary" onclick="quickPatrolAllOk('${site}', this)">✓ 全部正常・一鍵完成</button>
+        <button class="btn ghost" onclick="openPatrolForm('${site}')">逐項巡檢／有異常</button>
+      </div>
+    </div>`;
+  }
+  const p = recs[0], bad = parsePatrolItems(p.items).filter(i => i.ok === false).length;
+  return `<div class="patrol-card ${cls}">
+    <div class="patrol-card-head"><span class="patrol-site">${site}</span><span class="pstate ${bad ? 'bad' : 'ok'}">${bad ? `今日巡檢・異常 ${bad} 項` : '今日已巡檢・全部正常'}</span></div>
+    <div class="text-dim" style="font-size:12px;margin-bottom:8px;">${esc(p.timeRange)||''}　${esc(p.personnel)||''}${recs.length > 1 ? `　（今日共 ${recs.length} 次）` : ''}</div>
+    <div class="patrol-chips">${patrolChips(p)}</div>
+    ${p.abnormalNote ? `<div class="tmrw-note" style="margin-top:8px;">⚠ ${esc(p.abnormalNote)}</div>` : ''}
+    ${patrolPhotoThumbs(p.photos)}
+    <div class="patrol-actions">
+      <button class="btn ghost small" onclick="openPatrolForm('${site}','${p.id}')">✎ 編輯</button>
+      <button class="btn ghost small" onclick="openPatrolForm('${site}')">＋ 再巡一次</button>
+    </div>
+  </div>`;
+}
+function renderPatrolSection() {
+  window.__filterSite = window.__filterSite || '全部';
+  window.__filterDate = window.__filterDate || '';
+  const list = DB.patrol.filter(p => (window.__filterSite === '全部' || p.site === window.__filterSite) && (!window.__filterDate || p.date === window.__filterDate))
+    .sort((a, b) => (String(b.date) + String(b.timeRange || '')).localeCompare(String(a.date) + String(a.timeRange || ''))); // 新 → 舊
+  const rows = list.map(p => {
+    const items = parsePatrolItems(p.items), bad = items.filter(i => i.ok === false).length, marked = items.some(i => i.ok !== null);
+    const result = marked ? (bad ? `<span class="tmrw-pill incomplete">✕ 異常 ${bad} 項</span>` : '<span class="tmrw-pill done">✓ 全部正常</span>')
+      : (p.status === 'done' ? '<span class="tmrw-pill done">✓ 已完成</span>' : p.status === 'incomplete' ? '<span class="tmrw-pill incomplete">✕ 未完成</span>' : '<span class="tmrw-pill pending">－ 待完成</span>');
+    const wd = ['日','一','二','三','四','五','六'][new Date(p.date + 'T00:00:00').getDay()] || '';
+    return `<tr class="patrol-row" onclick="openPatrolForm('${esc(p.site)}','${p.id}')">
+      <td class="mono" style="white-space:nowrap;">${tmrwMD(p.date)}${wd?`(${wd})`:''}</td>
+      <td><span class="site-dot ${p.site==='台中端'?'tc':'tx'}"></span>${esc(p.site)}</td>
+      <td class="mono text-dim">${esc(p.timeRange)||'—'}</td><td>${esc(p.personnel)||'—'}</td>
+      <td>${result}</td>
+      <td style="max-width:380px;">${esc(p.abnormalNote) || '<span class="text-dim">—</span>'}${(p.photos||[]).length ? ` <span class="text-dim">📷${p.photos.length}</span>` : ''}</td>
+      <td style="white-space:nowrap;text-align:right;" onclick="event.stopPropagation()">
+        <button class="icon-btn" title="編輯" onclick="openPatrolForm('${esc(p.site)}','${p.id}')">✎</button>
+        <button class="icon-btn danger" title="刪除" onclick="confirmDelPatrol('${p.id}')">🗑</button></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="7" class="tmrw-empty">沒有紀錄</td></tr>`;
+  return `
+  <div class="section-head"><h2 class="section-title">今日巡檢 <span class="text-dim" style="font-weight:400;font-size:12px;">${tmrwMD(todayStr())}</span></h2>
+    <button class="btn ghost small" onclick="editPatrolItems()">⚙ 編輯巡檢項目</button></div>
+  <div class="patrol-grid">${patrolCard('台中端')}${patrolCard('通霄端')}</div>
+  <div class="section-head" style="margin-top:22px;"><h2 class="section-title">巡檢歷史紀錄 <span class="text-dim" style="font-weight:400;font-size:12px;">（新 → 舊，點一列可編輯）</span></h2></div>
+  <div class="filter-row">
+    <select class="input" style="width:140px" onchange="window.__filterSite=this.value;render()">
+      ${['全部','台中端','通霄端'].map(o => `<option ${window.__filterSite===o?'selected':''}>${o}</option>`).join('')}
+    </select>
+    <input class="input" style="width:160px" type="date" value="${window.__filterDate}" onchange="window.__filterDate=this.value;render()">
+    ${window.__filterDate ? `<button class="btn ghost small" onclick="window.__filterDate='';render()">清除日期</button>` : ''}
+  </div>
+  <div class="table-wrap patrol-hist"><table class="data-table">
+    <thead><tr><th>日期</th><th>地點</th><th>時段</th><th>人員</th><th>結果</th><th>異常說明</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+async function quickPatrolAllOk(site, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '儲存中…'; }
+  const rec = { date: todayStr(), site, personnel: currentUserName(), timeRange: nowHM(), items: patrolItemsOf(site).map(n => n + '✓').join('、'), status: 'done', abnormalNote: '', handledResult: '', signer: '', photos: [] };
+  try { await saveRec('patrol', rec); showToast(`✓ ${site} 今日巡檢已完成（全部正常）`, { tone: 'ok' }); }
+  catch (err) { alert('儲存失敗：' + err); if (btn) { btn.disabled = false; btn.textContent = '✓ 全部正常・一鍵完成'; } }
+}
+// 逐項巡檢視窗：每個項目「正常／異常」，異常才需要寫說明、拍照
+let __pf = null;
+function openPatrolForm(site, id) {
+  const rec = id ? DB.patrol.find(p => p.id === id) : null;
+  const parsed = rec ? parsePatrolItems(rec.items) : [];
+  const names = patrolItemsOf(site);
+  const items = names.map(n => { const f = parsed.find(x => x.name === n); return { name: n, ok: f ? f.ok !== false : true, note: '' }; });
+  parsed.forEach(x => { if (!names.includes(x.name)) items.push({ name: x.name, ok: x.ok !== false, note: '' }); });
+  // 從「異常說明」拆回各項說明（格式：項目：說明）
+  String(rec && rec.abnormalNote || '').split('\n').forEach(line => { const m = line.match(/^(.+?)：(.*)$/); if (m) { const it = items.find(i => i.name === m[1]); if (it) it.note = m[2]; } });
+  __pf = { id: rec ? rec.id : null, site, items, photos: rec ? (rec.photos || []).slice() : [], newFiles: [] };
+  openModal(`${rec ? '編輯' : '新增'}巡檢 · ${site}`, `
     <div class="form-grid">
-      <label class="field"><span class="field-label mono">日期</span><input class="input" type="date" id="pf-date" value="${todayStr()}"></label>
-      <label class="field"><span class="field-label mono">地點</span><select class="input" id="pf-site"><option>台中端</option><option>通霄端</option></select></label>
-      <label class="field"><span class="field-label mono">巡檢人員</span><input class="input" id="pf-personnel"></label>
-      <label class="field"><span class="field-label mono">巡檢時段</span><input class="input" id="pf-time" placeholder="09:00-10:00"></label>
-      <label class="field"><span class="field-label mono">巡檢項目</span><input class="input" id="pf-items" placeholder="大螢幕/車辨機/剪刀門/三叉機"></label>
-      <label class="field"><span class="field-label mono">狀態</span>
-        <select class="input" id="pf-status">
-          <option value="pending">待完成</option><option value="done">已完成</option><option value="incomplete">未完成</option>
-        </select>
-      </label>
-      <label class="field"><span class="field-label mono">異常說明（選填）</span><textarea class="input" id="pf-note"></textarea></label>
-      <label class="field"><span class="field-label mono">處理方式與結果</span><textarea class="input" id="pf-result"></textarea></label>
-      <label class="field"><span class="field-label mono">簽核人</span><input class="input" id="pf-signer"></label>
-      <div class="row-end"><button class="btn primary" onclick="savePatrol()">儲存</button></div>
-    </div>`);
+      <div style="display:flex;gap:8px;">
+        <label class="field" style="flex:1"><span class="field-label">日期</span><input class="input" type="date" id="pf-date" value="${rec ? rec.date : todayStr()}"></label>
+        <label class="field" style="width:110px"><span class="field-label">時間</span><input class="input" id="pf-time" value="${esc(rec ? rec.timeRange : nowHM())}"></label>
+        <label class="field" style="flex:1"><span class="field-label">巡檢人員</span><input class="input" id="pf-personnel" value="${esc(rec ? rec.personnel : currentUserName())}"></label>
+      </div>
+      <div class="pf-list" id="pf-list"></div>
+      <div style="display:flex;gap:6px;"><input class="input" id="pf-extra" placeholder="臨時加一個項目（只用在這次）" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();pfAddItem();}"><button class="btn ghost small" onclick="pfAddItem()">＋</button></div>
+      <label class="field"><span class="field-label">異常照片（可多選，手機可直接拍照）</span><input class="input" type="file" accept="image/*" multiple id="pf-photos" onchange="pfPickPhotos(this)"></label>
+      <div id="pf-photo-preview" class="patrol-photos"></div>
+      <label class="field"><span class="field-label">處理方式與結果（選填）</span><textarea class="input" id="pf-result" style="min-height:50px;">${esc(rec ? rec.handledResult : '')}</textarea></label>
+      <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;"><input type="checkbox" id="pf-mktask" ${rec ? '' : 'checked'}> 異常項目自動建立到「明日預計工作」待辦</label>
+      <div class="row-end">${rec ? `<button class="btn danger" style="margin-right:auto" onclick="confirmDelPatrol('${rec.id}')">刪除</button>` : ''}<button class="btn ghost" onclick="pfAllOk()">全部設為正常</button><button class="btn primary" id="pf-save" onclick="savePatrolForm(this)">儲存巡檢</button></div>
+    </div>`, true);
+  pfDraw(); pfDrawPhotos();
 }
-async function savePatrol() {
-  const rec = {
-    date: document.getElementById('pf-date').value, site: document.getElementById('pf-site').value,
-    personnel: document.getElementById('pf-personnel').value, timeRange: document.getElementById('pf-time').value,
-    items: document.getElementById('pf-items').value, status: document.getElementById('pf-status').value,
-    abnormalNote: document.getElementById('pf-note') ? document.getElementById('pf-note').value : '',
-    handledResult: document.getElementById('pf-result').value, signer: document.getElementById('pf-signer').value,
-  };
+function pfDraw() {
+  const el = document.getElementById('pf-list'); if (!el) return;
+  el.innerHTML = __pf.items.map((it, i) => `<div class="pf-item ${it.ok ? '' : 'bad'}">
+    <div class="pf-item-row"><span class="pf-name">${esc(it.name)}</span>
+      <span class="tmrw-seg" style="grid-template-columns:1fr 1fr;width:150px;">
+        <button type="button" class="done ${it.ok?'on':''}" onclick="pfSet(${i},true)">✓ 正常</button>
+        <button type="button" class="incomplete ${it.ok?'':'on'}" onclick="pfSet(${i},false)">✕ 異常</button></span></div>
+    ${it.ok ? '' : `<input class="input" placeholder="異常說明（例如：畫面中斷、鏡頭偏移）" value="${esc(it.note)}" oninput="__pf.items[${i}].note=this.value" style="margin-top:6px;">`}
+  </div>`).join('');
+}
+function pfSet(i, ok) { __pf.items[i].ok = ok; pfDraw(); if (!ok) { const inp = document.querySelectorAll('#pf-list .pf-item')[i].querySelector('input'); if (inp) inp.focus(); } }
+function pfAllOk() { __pf.items.forEach(i => i.ok = true); pfDraw(); }
+function pfAddItem() { const v = document.getElementById('pf-extra').value.trim(); if (!v) return; __pf.items.push({ name: v, ok: true, note: '' }); document.getElementById('pf-extra').value = ''; pfDraw(); }
+function pfPickPhotos(inp) { __pf.newFiles = __pf.newFiles.concat(Array.from(inp.files || [])); inp.value = ''; pfDrawPhotos(); }
+function pfDrawPhotos() {
+  const el = document.getElementById('pf-photo-preview'); if (!el) return;
+  el.innerHTML = __pf.photos.map((u, i) => `<span class="ph"><img src="${toImageThumb(u,160)}"><b onclick="__pf.photos.splice(${i},1);pfDrawPhotos()">✕</b></span>`).join('')
+    + __pf.newFiles.map((f, i) => `<span class="ph"><img src="${URL.createObjectURL(f)}"><b onclick="__pf.newFiles.splice(${i},1);pfDrawPhotos()">✕</b></span>`).join('');
+}
+async function savePatrolForm(btn) {
+  const site = __pf.site, items = __pf.items;
+  const bad = items.filter(i => !i.ok);
+  const date = document.getElementById('pf-date').value || todayStr();
+  const mkTask = document.getElementById('pf-mktask').checked;
+  btn.disabled = true; btn.textContent = '儲存中…';
   try {
-    await apiUpsert(SHEET_MAP.patrol.sheet, SHEET_MAP.patrol.toRow(rec));
-    await reloadOne('patrol');
-  } catch (err) { alert('儲存失敗：' + err); }
-  closeModal(); render();
+    const photos = __pf.photos.slice();
+    for (let i = 0; i < __pf.newFiles.length; i++) { btn.textContent = `照片上傳中 ${i + 1}/${__pf.newFiles.length}…`; photos.push(await apiUploadFile(__pf.newFiles[i], '巡檢照片')); }
+    const rec = {
+      id: __pf.id || undefined, date, site,
+      personnel: document.getElementById('pf-personnel').value.trim(),
+      timeRange: document.getElementById('pf-time').value.trim(),
+      items: items.map(i => i.name + (i.ok ? '✓' : '✕')).join('、'),
+      status: bad.length ? 'incomplete' : 'done',
+      abnormalNote: bad.map(i => `${i.name}：${i.note || '異常'}`).join('\n'),
+      handledResult: document.getElementById('pf-result').value.trim(),
+      signer: (__pf.id && (DB.patrol.find(p => p.id === __pf.id) || {}).signer) || '',
+      photos,
+    };
+    await saveRec('patrol', rec);
+    if (mkTask && bad.length) {
+      for (const b of bad) await saveRec('tomorrow', { site, task: `${tmrwMD(date)} 巡檢異常：${b.name}${b.note ? '－' + b.note : ''}`, assignee: rec.personnel, status: 'pending', date, note: '', doneDate: '', photos }, { noRender: true });
+      renderKeep();
+      showToast(`已建立 ${bad.length} 筆異常待辦`, { tone: 'ok' });
+    }
+    closeModal();
+  } catch (err) { alert('儲存失敗：' + err); btn.disabled = false; btn.textContent = '儲存巡檢'; }
 }
-function confirmDelPatrol(id) { confirmDialog('確定要刪除這筆巡檢紀錄嗎？', `doDelPatrol('${id}')`); }
+function editPatrolItems() {
+  openModal('編輯巡檢項目（兩端共用設定）', `
+    <div class="form-grid">
+      <p class="text-dim" style="margin:0;font-size:12.5px;">一行一個項目。存檔後所有人看到的巡檢表都會一起更新。</p>
+      <div style="display:flex;gap:10px;">
+        <label class="field" style="flex:1"><span class="field-label">台中端</span><textarea class="input" id="pi-tc" style="min-height:180px;">${esc(patrolItemsOf('台中端').join('\n'))}</textarea></label>
+        <label class="field" style="flex:1"><span class="field-label">通霄端</span><textarea class="input" id="pi-tx" style="min-height:180px;">${esc(patrolItemsOf('通霄端').join('\n'))}</textarea></label>
+      </div>
+      <div class="row-end"><button class="btn primary" onclick="savePatrolItems()">儲存</button></div>
+    </div>`, true);
+}
+function savePatrolItems() {
+  const lines = id => document.getElementById(id).value.split('\n').map(s => s.trim()).filter(Boolean);
+  saveSetting('patrol_items', { '台中端': lines('pi-tc'), '通霄端': lines('pi-tx') });
+  closeModal(); renderKeep(); showToast('巡檢項目已更新', { tone: 'ok' });
+}
+function confirmDelPatrol(id) { const r = DB.patrol.find(x => x.id === id); softDelete('patrol', id, r ? `${r.date} ${r.site} 巡檢` : '巡檢紀錄'); }
 async function doDelPatrol(id) {
   try { await apiDelete(SHEET_MAP.patrol.sheet, id); await reloadOne('patrol'); }
   catch (err) { alert('刪除失敗：' + err); }
   closeModal(); render();
+}
+
+/* ============================= 每日工作回報（一鍵複製／下載 Word） ============================= */
+function addDaysISO(iso, n) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
+function reportData(date, opt) {
+  const next = addDaysISO(date, 1);
+  return ['台中端', '通霄端'].map(site => {
+    const its = DB.tomorrow.filter(t => t.site === site);
+    const txt = it => splitTomorrowDate(it).text;
+    const done = its.filter(t => tmrwStatusOf(t) === 'done' && t.doneDate === date);
+    const bad = its.filter(t => tmrwStatusOf(t) === 'incomplete' && t.doneDate === date);
+    const plan = its.filter(t => tmrwStatusOf(t) === 'pending' && splitTomorrowDate(t).iso === next);
+    const overdue = opt.overdue ? its.filter(t => tmrwStatusOf(t) === 'pending' && (splitTomorrowDate(t).iso || '9') < date) : [];
+    const pat = DB.patrol.filter(p => p.date === date && p.site === site);
+    let patrol = '尚未巡檢';
+    if (pat.length) { const badItems = pat.flatMap(p => parsePatrolItems(p.items).filter(i => i.ok === false).map(i => i.name)); patrol = badItems.length ? `異常：${[...new Set(badItems)].join('、')}` : '已完成，全部正常'; }
+    return { site, done, bad, plan, overdue, patrol, txt };
+  });
+}
+function buildReportText(date, opt) {
+  const WD = ['日','一','二','三','四','五','六'], d = new Date(date + 'T00:00:00');
+  const nn = it => opt.note && it.note ? `（${it.note}）` : '';
+  let out = `【${tmrwMD(date)}（${WD[d.getDay()]}）CCTV 工作回報】\n`;
+  reportData(date, opt).forEach(s => {
+    out += `\n■ ${s.site}\n`;
+    if (opt.patrol) out += `・巡檢：${s.patrol}\n`;
+    s.done.forEach(it => out += `✓ ${s.txt(it)}${nn(it)}\n`);
+    s.bad.forEach(it => out += `✕ ${s.txt(it)}${nn(it)}\n`);
+    if (!s.done.length && !s.bad.length) out += `・今日無完成項目\n`;
+    if (s.plan.length) { out += `▶ 明日預計\n`; s.plan.forEach(it => out += `　－ ${s.txt(it)}${it.assignee ? `（${it.assignee}）` : ''}\n`); }
+    if (s.overdue.length) { out += `⚠ 尚未完成（逾期）\n`; s.overdue.forEach(it => out += `　－ ${splitTomorrowDate(it).label} ${s.txt(it)}\n`); }
+  });
+  return out.trim();
+}
+function openDailyReport() {
+  window.__rpt = window.__rpt || { date: todayStr(), patrol: true, note: true, overdue: false };
+  const o = window.__rpt;
+  openModal('📋 每日工作回報', `
+    <div class="form-grid">
+      <div class="rpt-opts">
+        <input class="input" type="date" id="rpt-date" value="${o.date}" style="width:160px;" onchange="window.__rpt.date=this.value;rptRefresh()">
+        ${[['patrol','含巡檢'],['note','含備註說明'],['overdue','含逾期待辦']].map(([k,l]) => `<label><input type="checkbox" ${o[k]?'checked':''} onchange="window.__rpt['${k}']=this.checked;rptRefresh()"> ${l}</label>`).join('')}
+      </div>
+      <textarea class="input rpt-text" id="rpt-text" spellcheck="false"></textarea>
+      <div class="text-dim" style="font-size:11.5px;">「今日完成」依完成日期判斷；「明日預計」是預計日期為隔天的待完成項目。文字可以直接修改後再複製。</div>
+      <div class="row-end"><button class="btn ghost" onclick="rptWord()">⬇ 下載 Word</button><button class="btn primary" onclick="rptCopy(this)">📋 複製文字</button></div>
+    </div>`, true);
+  rptRefresh();
+}
+function rptRefresh() { const t = document.getElementById('rpt-text'); if (t) t.value = buildReportText(window.__rpt.date, window.__rpt); }
+async function rptCopy(btn) {
+  const t = document.getElementById('rpt-text');
+  try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); }
+  btn.textContent = '✓ 已複製'; setTimeout(() => btn.textContent = '📋 複製文字', 1600);
+}
+function rptWord() {
+  const date = window.__rpt.date, opt = window.__rpt, WD = ['日','一','二','三','四','五','六'], d = new Date(date + 'T00:00:00');
+  const cell = 'border:1px solid #B7C3DC;padding:6px 10px;vertical-align:top;font-size:10.5pt;';
+  const list = (arr, sym, s) => arr.map(it => `${sym} ${esc(s.txt(it))}${opt.note && it.note ? `<span style="color:#5B6478;">（${esc(it.note)}）</span>` : ''}`).join('<br>') || '<span style="color:#999;">—</span>';
+  const sec = reportData(date, opt).map(s => `
+    <tr><td colspan="2" style="${cell}background:${s.site==='台中端'?'#3863E8':'#D97F00'};color:#fff;font-weight:bold;font-size:12pt;">${s.site}</td></tr>
+    ${opt.patrol ? `<tr><td style="${cell}width:90px;background:#F0F2F7;">巡檢</td><td style="${cell}">${esc(s.patrol)}</td></tr>` : ''}
+    <tr><td style="${cell}background:#F0F2F7;">今日完成</td><td style="${cell}">${list(s.done, '✓', s)}</td></tr>
+    <tr><td style="${cell}background:#F0F2F7;">未完成</td><td style="${cell}">${list(s.bad, '✕', s)}</td></tr>
+    <tr><td style="${cell}background:#F0F2F7;">明日預計</td><td style="${cell}">${list(s.plan, '▶', s)}</td></tr>
+    ${opt.overdue ? `<tr><td style="${cell}background:#F0F2F7;">逾期待辦</td><td style="${cell}">${list(s.overdue, '⚠', s)}</td></tr>` : ''}`).join('');
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:"Microsoft JhengHei",sans-serif;}@page{size:21cm 29.7cm;margin:2cm;}</style></head><body>
+    <div style="font-size:10pt;color:#1F3864;letter-spacing:3px;font-weight:bold;">NMDC ENERGY</div>
+    <h1 style="font-size:18pt;margin:4px 0 2px;">CCTV 每日工作回報</h1>
+    <div style="font-size:10.5pt;color:#5B6478;margin-bottom:14px;">${date.replace(/-/g,'/')}（${WD[d.getDay()]}）　填報人：${esc(currentUserName())}</div>
+    <table style="border-collapse:collapse;width:100%;" cellspacing="0">${sec}</table></body></html>`;
+  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `CCTV工作回報_${date.replace(/-/g,'')}.doc`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ============================= 常用片語（點一下帶入工作項目） ============================= */
+const DEFAULT_PHRASES = ['週保養', '鏡頭角度調整', '鏡頭清潔保養', 'POE 抽查 CCTV', '申請電廠出入證', '發電機檢查', '大螢幕線路檢查', '路由器更換'];
+function quickPhrases() { const s = getSetting('quick_phrases', null); return Array.isArray(s) ? s : DEFAULT_PHRASES; }
+function qpRowHtml() {
+  return `<div class="qp-row"><span class="qp-label">常用</span>${quickPhrases().map(p => `<button class="qp-chip" onclick="qpInsert(this.textContent)">${esc(p)}</button>`).join('')}
+    <button class="qp-chip ghost" onclick="editQuickPhrases()" title="新增／刪除常用片語">⚙ 編輯</button>
+    <button class="qp-chip ghost" onclick="openRecurring()" title="每週固定工作自動建立">🔁 定期工作${recurringRules().filter(r => r.enabled).length ? `（${recurringRules().filter(r => r.enabled).length}）` : ''}</button></div>`;
+}
+function qpInsert(text) {
+  const inp = document.getElementById('tw-task'); if (!inp) return;
+  inp.value = inp.value.trim() ? inp.value.trim() + ' ' + text : text; inp.focus();
+  inp.setSelectionRange(inp.value.length, inp.value.length);
+}
+function editQuickPhrases() {
+  openModal('編輯常用片語', `<div class="form-grid">
+    <p class="text-dim" style="margin:0;font-size:12.5px;">一行一個，大家共用。點片語會帶入「工作項目」欄，可再補充內容。</p>
+    <textarea class="input" id="qp-text" style="min-height:220px;">${esc(quickPhrases().join('\n'))}</textarea>
+    <div class="row-end"><button class="btn primary" onclick="saveSetting('quick_phrases', document.getElementById('qp-text').value.split('\\n').map(s=>s.trim()).filter(Boolean));closeModal();renderKeep();">儲存</button></div></div>`);
+}
+
+/* ============================= 定期工作（每週固定星期幾自動建立待辦） ============================= */
+const WEEKDAY_OPTS = [[1,'週一'],[2,'週二'],[3,'週三'],[4,'週四'],[5,'週五'],[6,'週六'],[0,'週日']];
+function recurringRules() { const r = getSetting('recurring_tasks', []); return Array.isArray(r) ? r : []; }
+function openRecurring() {
+  const rules = recurringRules();
+  const rows = rules.map((r, i) => `<div class="rc-row ${r.enabled ? '' : 'off'}">
+      <label class="rc-switch"><input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="rcToggle(${i}, this.checked)"> 啟用</label>
+      <span class="site-tag">${esc(r.site)}</span><b>${(WEEKDAY_OPTS.find(w => w[0] == r.weekday) || [,''])[1]}</b>
+      <span style="flex:1;">${esc(r.task)}${r.assignee ? ` <span class="tmrw-who">${esc(r.assignee)}</span>` : ''}</span>
+      <span class="text-dim mono" style="font-size:11px;">${r.last ? '上次 ' + tmrwMD(r.last) : ''}</span>
+      <button class="icon-btn danger" onclick="rcDelete(${i})">🗑</button></div>`).join('') || '<p class="text-dim" style="font-size:12.5px;margin:0;">還沒有定期工作。</p>';
+  openModal('🔁 定期工作', `<div class="form-grid">
+    <p class="text-dim" style="margin:0;font-size:12.5px;line-height:1.6;">設定後，每週會在該日<b>前 2 天</b>自動建立一筆「待完成」，出現在明日預計工作裡（標註 🔁）。
+    像週保養這種不一定的工作，當週不做就刪掉那一筆，或把規則暫時「停用」即可。</p>
+    <div class="rc-list">${rows}</div>
+    <div class="rc-add">
+      <select class="input" id="rc-site" style="width:96px"><option>台中端</option><option>通霄端</option><option>兩端</option></select>
+      <select class="input" id="rc-wd" style="width:84px">${WEEKDAY_OPTS.map(([v,l]) => `<option value="${v}" ${v===3?'selected':''}>${l}</option>`).join('')}</select>
+      <input class="input" id="rc-task" placeholder="工作內容，例如：週保養" style="flex:1;min-width:140px;">
+      <input class="input" id="rc-who" placeholder="負責人（選填）" style="width:110px">
+      <button class="btn primary" onclick="rcAdd()">＋ 新增</button>
+    </div></div>`, true);
+}
+function rcSave(rules) { saveSetting('recurring_tasks', rules); }
+function rcAdd() {
+  const task = document.getElementById('rc-task').value.trim(); if (!task) { document.getElementById('rc-task').focus(); return; }
+  const rules = recurringRules().slice();
+  rules.push({ id: uid(), site: document.getElementById('rc-site').value, weekday: Number(document.getElementById('rc-wd').value), task, assignee: document.getElementById('rc-who').value.trim(), enabled: true, last: '' });
+  rcSave(rules); openRecurring(); runRecurringTasks(); renderKeep();
+}
+function rcToggle(i, on) { const rules = recurringRules().slice(); rules[i] = Object.assign({}, rules[i], { enabled: on }); rcSave(rules); openRecurring(); }
+function rcDelete(i) { const rules = recurringRules().slice(); rules.splice(i, 1); rcSave(rules); openRecurring(); }
+let __rcRunning = false;
+async function runRecurringTasks() {
+  if (__rcRunning) return; __rcRunning = true;
+  try {
+    const today = todayStr(), rules = recurringRules().map(r => Object.assign({}, r)); let changed = false, made = 0;
+    for (const r of rules) {
+      if (!r.enabled) continue;
+      for (let off = -3; off <= 2; off++) {           // 往回看 3 天（漏開網頁也補建）、往前建 2 天
+        const iso = addDaysISO(today, off);
+        if (new Date(iso + 'T00:00:00').getDay() !== Number(r.weekday) || (r.last && iso <= r.last)) continue;
+        const sites = r.site === '兩端' ? ['台中端', '通霄端'] : [r.site];
+        for (const site of sites) {
+          const exists = DB.tomorrow.some(t => t.site === site && splitTomorrowDate(t).iso === iso && (t.task || '').includes(r.task));
+          if (!exists) { await saveRec('tomorrow', { site, task: `${tmrwMD(iso)} ${r.task}`, assignee: r.assignee || '', status: 'pending', date: iso, note: '🔁 定期工作自動建立', doneDate: '', photos: [] }, { noRender: true }); made++; }
+        }
+        r.last = iso; changed = true;
+      }
+    }
+    if (changed) saveSetting('recurring_tasks', rules);
+    if (made) { renderKeep(); showToast(`🔁 已自動建立 ${made} 筆定期工作`, { tone: 'ok' }); }
+  } catch (e) { console.warn('定期工作建立失敗', e); }
+  finally { __rcRunning = false; }
+}
+
+/* ============================= 📱 現場通報（手機拍照→自動建立待辦） ============================= */
+const REPORT_TYPES = ['鏡頭異常', '畫面中斷', '設備損壞', '線路問題', '門禁／三叉機', '其他'];
+function deviceOptions(site) {
+  const s = new Set();
+  (site === '通霄端' ? DB.equipTongxiao : DB.equipTaichung).forEach(e => e.name && s.add(e.name));
+  DB.router.filter(r => r.site === site).forEach(r => r.code && s.add(r.code));
+  return [...s].sort();
+}
+function renderReport() {
+  window.__rp = window.__rp || { site: tmrwPref('site', '台中端'), type: '', files: [] };
+  const r = window.__rp;
+  const recent = DB.tomorrow.filter(t => (t.task || '').includes('【通報】')).sort((a, b) => tomorrowSortKey(b).localeCompare(tomorrowSortKey(a))).slice(0, 8);
+  return `
+  <div class="rp-wrap">
+    <h1 class="page-title" style="margin-bottom:4px;">📱 現場通報</h1>
+    <p class="text-dim" style="margin:0 0 14px;font-size:13px;">在現場拍照、寫一句話，送出後自動加到「明日預計工作」待辦，照片一併存到雲端。</p>
+    <div class="card rp-card">
+      <div class="rp-seg">${['台中端','通霄端'].map(s => `<button class="${r.site===s?'on '+(s==='台中端'?'tc':'tx'):''}" onclick="window.__rp.site='${s}';renderKeep()">${s}</button>`).join('')}</div>
+      <label class="field"><span class="field-label">設備（可選清單或直接輸入，例如 B-固定-09）</span>
+        <input class="input rp-big" id="rp-dev" list="rp-dev-list" placeholder="設備名稱／編號"><datalist id="rp-dev-list">${deviceOptions(r.site).map(d => `<option value="${esc(d)}">`).join('')}</datalist></label>
+      <div class="field"><span class="field-label">狀況類型</span>
+        <div class="rp-types">${REPORT_TYPES.map(t => `<button class="qp-chip ${r.type===t?'on':''}" onclick="window.__rp.type=window.__rp.type==='${t}'?'':'${t}';document.querySelectorAll('.rp-types .qp-chip').forEach(b=>b.classList.toggle('on',b.textContent===window.__rp.type))">${t}</button>`).join('')}</div></div>
+      <label class="field"><span class="field-label">說明</span><textarea class="input rp-big" id="rp-desc" placeholder="例如：鏡頭被風吹偏，拍不到出入口"></textarea></label>
+      <div class="field"><span class="field-label">照片</span>
+        <label class="rp-photo-btn">📷 拍照／選擇照片<input type="file" accept="image/*" capture="environment" multiple style="display:none" onchange="rpPick(this)"></label>
+        <div class="patrol-photos" id="rp-prev"></div></div>
+      <button class="btn primary rp-submit" id="rp-submit" onclick="submitReport(this)">送出通報</button>
+    </div>
+    <div class="section-head"><h2 class="section-title">最近通報</h2></div>
+    <div class="rp-recent">${recent.map(t => { const st = tmrwStatusOf(t); return `<div class="rp-item">
+      <div style="display:flex;gap:8px;align-items:center;"><span class="site-dot ${t.site==='台中端'?'tc':'tx'}"></span><span class="mono text-dim" style="font-size:12px;">${esc(splitTomorrowDate(t).label)}</span>
+      <span style="flex:1;font-size:13px;">${esc(splitTomorrowDate(t).text.replace('【通報】',''))}</span>
+      <button class="tmrw-pill ${st}" onclick="openTmrwPop('${t.id}', this)">${TMRW_STATUS[st].sym} ${TMRW_STATUS[st].label}</button></div>
+      ${patrolPhotoThumbs(t.photos)}</div>`; }).join('') || '<p class="text-dim" style="font-size:13px;">還沒有通報紀錄</p>'}</div>
+  </div>`;
+}
+function rpPick(inp) { window.__rp.files = window.__rp.files.concat(Array.from(inp.files || [])); inp.value = ''; rpDraw(); }
+function rpDraw() { const el = document.getElementById('rp-prev'); if (el) el.innerHTML = window.__rp.files.map((f, i) => `<span class="ph"><img src="${URL.createObjectURL(f)}"><b onclick="window.__rp.files.splice(${i},1);rpDraw()">✕</b></span>`).join(''); }
+async function submitReport(btn) {
+  const r = window.__rp, dev = document.getElementById('rp-dev').value.trim(), desc = document.getElementById('rp-desc').value.trim();
+  if (!dev && !desc) { alert('請至少填寫設備或說明'); return; }
+  btn.disabled = true;
+  try {
+    const photos = [];
+    for (let i = 0; i < r.files.length; i++) { btn.textContent = `照片上傳中 ${i + 1}/${r.files.length}…`; photos.push(await apiUploadFile(r.files[i], '現場通報照片')); }
+    btn.textContent = '送出中…';
+    const today = todayStr();
+    const task = `${tmrwMD(today)} 【通報】${dev}${r.type ? ' ' + r.type : ''}${desc ? '：' + desc : ''}`;
+    await saveRec('tomorrow', { site: r.site, task, assignee: currentUserName(), status: 'pending', date: today, note: '', doneDate: '', photos }, { noRender: true });
+    // 若是設備清單裡的設備，同時寫一筆設備維護紀錄（含照片），設備頁面也查得到
+    const eq = (r.site === '通霄端' ? DB.equipTongxiao : DB.equipTaichung).find(e => e.name === dev);
+    if (eq) await saveRec('equipMaint', { site: r.site, equipId: eq.id, date: today, note: `【現場通報】${r.type ? r.type + '：' : ''}${desc}`, photos }, { noRender: true });
+    window.__rp = { site: r.site, type: '', files: [] };
+    renderKeep(); showToast('✓ 通報已送出，已加入待辦', { tone: 'ok' });
+  } catch (err) { alert('送出失敗：' + err); btn.disabled = false; btn.textContent = '送出通報'; }
 }
 
 /* ============================= 監看紀錄表 ============================= */
@@ -2672,8 +3255,7 @@ async function saveRouterLog(equipId) {
   const note = document.getElementById(`rl-note-${equipId}`).value.trim();
   if (!version) { alert('請填寫版本'); return; }
   try {
-    await apiUpsert(SHEET_MAP.routerLog.sheet, SHEET_MAP.routerLog.toRow({ equipId, date, version, note }));
-    await reloadOne('routerLog');
+    await saveRec('routerLog', { equipId, date, version, note });
   } catch (err) {
     alert('儲存失敗：' + err + '\n（若是第一次使用，請確認 Google 試算表已新增「路由器更換紀錄」分頁）');
     return;
@@ -2681,11 +3263,9 @@ async function saveRouterLog(equipId) {
   state.routerExpanded[equipId] = true;
   render();
 }
-async function delRouterLog(id, equipId) {
-  try { await apiDelete(SHEET_MAP.routerLog.sheet, id); await reloadOne('routerLog'); }
-  catch (err) { alert('刪除失敗：' + err); return; }
+function delRouterLog(id, equipId) {
   state.routerExpanded[equipId] = true;
-  render();
+  const l = DB.routerLog.find(x => x.id === id); softDelete('routerLog', id, l ? `${l.date} ${l.version}` : '更換紀錄');
 }
 
 function showRouterForm(id) {
@@ -2735,7 +3315,7 @@ async function saveRouter(btn) {
   if (!rec.code) { alert('請填寫設備編號'); return; }
   const originalLabel = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '儲存中...'; }
-  try { await apiUpsert(SHEET_MAP.router.sheet, SHEET_MAP.router.toRow(rec)); await reloadOne('router'); }
+  try { await saveRec('router', rec); }
   catch (err) {
     alert('儲存失敗：' + err + '\n（若是第一次使用，請確認 Google 試算表已新增「路由器更換表」分頁）');
     if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
@@ -2743,7 +3323,7 @@ async function saveRouter(btn) {
   }
   closeModal(); render();
 }
-function confirmDelRouter(id) { confirmDialog('確定要刪除這筆設備資料嗎？', `doDelRouter('${id}')`); }
+function confirmDelRouter(id) { const r = DB.router.find(x => x.id === id); softDelete('router', id, r && r.code); }
 async function doDelRouter(id) {
   try { await apiDelete(SHEET_MAP.router.sheet, id); await reloadOne('router'); }
   catch (err) { alert('刪除失敗：' + err); return; }
@@ -2816,8 +3396,7 @@ async function addPoeReservation() {
   const note = document.getElementById('pr-note').value.trim();
   if (!date) return;
   try {
-    await apiUpsert(SHEET_MAP.poeReservation.sheet, SHEET_MAP.poeReservation.toRow({ date, note, status: 'pending' }));
-    await reloadOne('poeReservation');
+    await saveRec('poeReservation', { date, note, status: 'pending' });
   } catch (err) { alert('新增失敗：' + err); }
   render();
 }
@@ -2827,16 +3406,11 @@ async function cyclePoeReservation(id) {
   const order = ['pending','done','incomplete'];
   const nextStatus = order[(order.indexOf(it.status)+1) % order.length];
   try {
-    await apiUpsert(SHEET_MAP.poeReservation.sheet, SHEET_MAP.poeReservation.toRow({ ...it, status: nextStatus }));
-    await reloadOne('poeReservation');
+    await saveRec('poeReservation', { ...it, status: nextStatus });
   } catch (err) { alert('更新失敗：' + err); }
   render();
 }
-async function delPoeReservation(id) {
-  try { await apiDelete(SHEET_MAP.poeReservation.sheet, id); await reloadOne('poeReservation'); }
-  catch (err) { alert('刪除失敗：' + err); }
-  render();
-}
+function delPoeReservation(id) { const r = DB.poeReservation.find(x => x.id === id); softDelete('poeReservation', id, r ? `${r.date} ${r.note||'預約'}` : '預約'); }
 
 function showPoeCheckForm() {
   openModal('新增抽查紀錄', `
@@ -2871,11 +3445,11 @@ async function savePoeCheck() {
     improveStatus: document.getElementById('pc-improve') ? document.getElementById('pc-improve').value : '',
     fileUrl, fileName,
   };
-  try { await apiUpsert(SHEET_MAP.poeChecks.sheet, SHEET_MAP.poeChecks.toRow(rec)); await reloadOne('poeChecks'); }
+  try { await saveRec('poeChecks', rec); }
   catch (err) { alert('儲存失敗：' + err); }
   closeModal(); render();
 }
-function confirmDelPoeCheck(id) { confirmDialog('確定要刪除這筆資料嗎？', `doDelPoeCheck('${id}')`); }
+function confirmDelPoeCheck(id) { const r = DB.poeChecks.find(x => x.id === id); softDelete('poeChecks', id, r ? `${r.date} ${r.item||'抽查紀錄'}` : '抽查紀錄'); }
 async function doDelPoeCheck(id) {
   try { await apiDelete(SHEET_MAP.poeChecks.sheet, id); await reloadOne('poeChecks'); }
   catch (err) { alert('刪除失敗：' + err); }
@@ -2908,11 +3482,11 @@ async function savePoeExtra() {
     id: idVal || undefined, date: document.getElementById('pe-date').value, inspector: document.getElementById('pe-inspector').value,
     description: document.getElementById('pe-desc').value, fileUrl, fileName,
   };
-  try { await apiUpsert(SHEET_MAP.poeExtra.sheet, SHEET_MAP.poeExtra.toRow(rec)); await reloadOne('poeExtra'); }
+  try { await saveRec('poeExtra', rec); }
   catch (err) { alert('儲存失敗：' + err); }
   closeModal(); render();
 }
-function confirmDelPoeExtra(id) { confirmDialog('確定要刪除這筆資料嗎？', `doDelPoeExtra('${id}')`); }
+function confirmDelPoeExtra(id) { const r = DB.poeExtra.find(x => x.id === id); softDelete('poeExtra', id, r ? (r.description||r.date) : '需求'); }
 async function doDelPoeExtra(id) {
   try { await apiDelete(SHEET_MAP.poeExtra.sheet, id); await reloadOne('poeExtra'); }
   catch (err) { alert('刪除失敗：' + err); }
@@ -3030,17 +3604,14 @@ async function saveMaintRecord(storageKey, site, equipId, equipName) {
       const url = await apiUploadFile(f, '設備維護照片');
       photos.push(url);
     }
-    await apiUpsert(SHEET_MAP.equipMaint.sheet, SHEET_MAP.equipMaint.toRow({ site, equipId, date, note, photos }));
-    await reloadOne('equipMaint');
+    await saveRec('equipMaint', { site, equipId, date, note, photos });
   } catch (err) { alert('儲存失敗：' + err); }
   render();
   showMaintLog(storageKey, site, equipId, equipName);
 }
-async function delMaintRecord(id, storageKey, site, equipId, equipName) {
-  try { await apiDelete(SHEET_MAP.equipMaint.sheet, id); await reloadOne('equipMaint'); }
-  catch (err) { alert('刪除失敗：' + err); }
-  render();
-  showMaintLog(storageKey, site, equipId, equipName);
+function delMaintRecord(id, storageKey, site, equipId, equipName) {
+  const r = DB.equipMaint.find(x => x.id === id);
+  softDelete('equipMaint', id, r ? `${r.date} 維護紀錄` : '維護紀錄', { after: () => showMaintLog(storageKey, site, equipId, equipName) });
 }
 
 function promptNewCategory(storageKey, site) {
@@ -3099,11 +3670,11 @@ async function saveEquip() {
     note: document.getElementById('ef-note').value,
   };
   const map = SHEET_MAP[storageKey];
-  try { await apiUpsert(map.sheet, map.toRow(rec)); await reloadOne(storageKey); }
+  try { await saveRec(storageKey, rec); }
   catch (err) { alert('儲存失敗：' + err); }
   closeModal(); render();
 }
-function confirmDelEquip(storageKey, id) { confirmDialog('確定要刪除這筆設備資料嗎？', `doDelEquip('${storageKey}','${id}')`); }
+function confirmDelEquip(storageKey, id) { const r = DB[storageKey].find(x => x.id === id); softDelete(storageKey, id, r && r.name); }
 async function doDelEquip(storageKey, id) {
   const map = SHEET_MAP[storageKey];
   try { await apiDelete(map.sheet, id); await reloadOne(storageKey); }
@@ -3248,12 +3819,12 @@ async function saveGps() {
     note: document.getElementById('gf-note').value.trim(),
     photo: photoUrl,
   };
-  try { await apiUpsert(SHEET_MAP.gpsDevices.sheet, SHEET_MAP.gpsDevices.toRow(rec)); await reloadOne('gpsDevices'); }
+  try { await saveRec('gpsDevices', rec); }
   catch (err) { if (btn) btn.disabled = false; if (status) status.textContent = ''; alert('儲存失敗：' + err); return; }
   closeModal(); render();
 }
 
-function confirmDelGps(id) { confirmDialog('確定要刪除這台 GPS 機台資料嗎？', `doDelGps('${id}')`); }
+function confirmDelGps(id) { const r = DB.gpsDevices.find(x => x.id === id); softDelete('gpsDevices', id, r && r.num); }
 async function doDelGps(id) {
   try { await apiDelete(SHEET_MAP.gpsDevices.sheet, id); await reloadOne('gpsDevices'); }
   catch (err) { alert('刪除失敗：' + err); }
@@ -3456,7 +4027,7 @@ async function saveLink(btn) {
   const rec = { id: idVal || undefined, name, url, createdAt: document.getElementById('lk-created').value || new Date().toISOString() };
   const originalLabel = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '儲存中...'; }
-  try { await apiUpsert(SHEET_MAP.links.sheet, SHEET_MAP.links.toRow(rec)); await reloadOne('links'); }
+  try { await saveRec('links', rec); }
   catch (err) {
     alert('儲存失敗：' + err + '\n（若是第一次使用，請確認 Google 試算表已新增「附屬網址」分頁）');
     if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
@@ -3464,33 +4035,41 @@ async function saveLink(btn) {
   }
   closeModal(); render();
 }
-function confirmDelLink(id, name) { confirmDialog(`確定要刪除「${name}」這筆網址嗎？`, `doDelLink('${id}')`); }
+function confirmDelLink(id, name) { softDelete('links', id, name); }
 async function doDelLink(id) {
   try { await apiDelete(SHEET_MAP.links.sheet, id); await reloadOne('links'); }
   catch (err) { alert('刪除失敗：' + err); return; }
   render();
 }
 
-/* ============================= Excel 匯出 / 匯入 ============================= */
+/* ============================= Excel 匯出 / 匯入（完整備份，不遺失資料） =============================
+   匯出：每張 Google 試算表分頁各一張工作表，欄位名稱、項目編號（ID）和試算表完全一樣。
+   匯入：用編號比對，同一筆會「更新」而不是重複新增；也相容舊版匯出的 Excel。
+================================================================================================= */
+function backupSheets() {
+  const out = [];
+  Object.keys(SHEET_MAP).forEach(k => {
+    const map = SHEET_MAP[k];
+    out.push({ name: map.sheet, header: Object.keys(map.toRow({})), rows: (DB[k] || []).map(map.toRow) });
+  });
+  out.push({ name: '監看紀錄表', header: ['日期','檔名','雲端硬碟檔案連結','上傳人','上傳時間','覆蓋次數'],
+    rows: Object.keys(DB.monitorFiles || {}).sort().map(d => { const r = DB.monitorFiles[d]; return { '日期': d, '檔名': r.filename, '雲端硬碟檔案連結': r.fileUrl, '上傳人': r.uploader, '上傳時間': r.uploadTime, '覆蓋次數': r.overwriteCount || 0 }; }) });
+  const mm = []; Object.values(DB.monitorMonthly || {}).forEach(arr => arr.forEach(f => mm.push({ '月份': f.key, '檔名': f.filename, '雲端硬碟檔案連結': f.fileUrl, '上傳人': f.uploader, '上傳時間': f.uploadTime })));
+  out.push({ name: '監看紀錄表月彙總', header: ['月份','檔名','雲端硬碟檔案連結','上傳人','上傳時間'], rows: mm });
+  out.push({ name: SETTINGS_SHEET, header: ['設定ID','資料內容'], rows: Object.keys(DB.settings || {}).map(k => ({ '設定ID': k, '資料內容': JSON.stringify(DB.settings[k]) })) });
+  return out;
+}
 function exportExcel() {
-  const wb = XLSX.utils.book_new();
-  const patrol = DB.patrol.map(p => ({日期:p.date,地點:p.site,人員:p.personnel,時段:p.timeRange,巡檢項目:p.items,狀態:p.status,異常說明:p.abnormalNote,處理結果:p.handledResult,簽核人:p.signer}));
-  const tomorrow = DB.tomorrow.map(t => ({日期:t.date,地點:t.site,工作項目:t.task,負責人員:t.assignee,狀態:t.status,完成日期:t.doneDate||'',備註:t.note||''}));
-  const poeChecks = DB.poeChecks.map(p => ({日期:p.date,窗口:p.inspector,地點:p.site,項目:p.item,結果:p.result,缺失事項:p.defect,改善期限:p.deadline,改善狀態:p.improveStatus,附件連結:p.fileUrl,附件檔名:p.fileName}));
-  const poeExtra = DB.poeExtra.map(e => ({日期:e.date,窗口:e.inspector,說明:e.description,附件連結:e.fileUrl,附件檔名:e.fileName}));
-  const equipT = DB.equipTaichung.map(e => ({類別:e.category,名稱:e.name,位置:e.location,型號:e.model,安裝日期:e.installDate,保固期限:e.warranty,最近維護:e.lastMaintenance,狀態:e.status,負責廠商:e.vendor,備註:e.note}));
-  const equipX = DB.equipTongxiao.map(e => ({類別:e.category,名稱:e.name,位置:e.location,型號:e.model,安裝日期:e.installDate,保固期限:e.warranty,最近維護:e.lastMaintenance,狀態:e.status,負責廠商:e.vendor,備註:e.note}));
-  const monitorFiles = DB.monitorFiles;
-  const monitorRows = Object.keys(monitorFiles).sort().map(d => ({日期:d,檔名:monitorFiles[d].filename,連結:monitorFiles[d].fileUrl,上傳人:monitorFiles[d].uploader,上傳時間:monitorFiles[d].uploadTime}));
-
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(patrol), '工作日誌');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tomorrow), '明日預計工作');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(monitorRows), '監看紀錄表');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(poeChecks), 'POE抽查日誌');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(poeExtra), 'POE其他需求');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(equipT), '台中端');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(equipX), '通霄端');
+  const wb = XLSX.utils.book_new(), sheets = backupSheets();
+  const info = [['CCTV監控平台 完整備份'], ['匯出時間', new Date().toLocaleString('zh-TW')], ['匯出人', currentUserName()], [], ['工作表', '筆數']].concat(sheets.map(s => [s.name, s.rows.length]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(info), '備份說明');
+  sheets.forEach(s => {
+    const ws = s.rows.length ? XLSX.utils.json_to_sheet(s.rows, { header: s.header }) : XLSX.utils.aoa_to_sheet([s.header]);
+    ws['!cols'] = s.header.map(h => ({ wch: Math.min(40, Math.max(10, h.length * 2 + 2)) }));
+    XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
+  });
   XLSX.writeFile(wb, `CCTV監控平台備份_${todayStr()}.xlsx`);
+  showToast(`✓ 已匯出 ${sheets.reduce((n, s) => n + s.rows.length, 0)} 筆資料（${sheets.length} 張表）`, { tone: 'ok' });
 }
 
 async function importExcel(event) {
@@ -3498,32 +4077,39 @@ async function importExcel(event) {
   if (!file) return;
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { type: 'array' });
-  function sheetJson(name) { return wb.Sheets[name] ? XLSX.utils.sheet_to_json(wb.Sheets[name]) : []; }
+  const sheetJson = name => wb.Sheets[name] ? XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: '' }) : [];
+  const jobs = [], summary = [];
+  const keyCols = { '監看紀錄表': '日期', '監看紀錄表月彙總': '月份', [SETTINGS_SHEET]: '設定ID' };
+  Object.values(SHEET_MAP).forEach(m => keyCols[m.sheet] = m.idCol);
+  const handled = new Set();
+  // 新版備份（含編號）：整列原樣寫回，同編號＝更新
+  Object.keys(keyCols).forEach(sheet => {
+    const rows = sheetJson(sheet); if (!rows.length || !(keyCols[sheet] in rows[0])) return;
+    const valid = rows.filter(r => String(r[keyCols[sheet]] || '').trim());
+    if (!valid.length) return;
+    handled.add(sheet); summary.push(`${sheet}：${valid.length} 筆`);
+    valid.forEach(r => jobs.push(() => apiUpsertQuiet(sheet, r)));
+  });
+  // 舊版匯出（沒有編號欄）：沿用原本的對應方式
+  const legacy = (name, sheet, fn) => { if (handled.has(name)) return; const rows = sheetJson(name).map(fn); if (rows.length) { summary.push(`${name}（舊格式）：${rows.length} 筆`); rows.forEach(r => jobs.push(() => apiUpsertQuiet(sheet, r))); } };
+  legacy('工作日誌', SHEET_MAP.patrol.sheet, r => SHEET_MAP.patrol.toRow({ date: r['日期'], site: r['地點'], personnel: r['人員'], timeRange: r['時段'], items: r['巡檢項目'], status: r['狀態'], abnormalNote: r['異常說明'], handledResult: r['處理結果'], signer: r['簽核人'] }));
+  legacy('明日預計工作', SHEET_MAP.tomorrow.sheet, r => SHEET_MAP.tomorrow.toRow({ date: r['日期'], site: r['地點'], task: r['工作項目'], assignee: r['負責人員'], status: r['狀態'] || 'pending', doneDate: r['完成日期'] || '', note: r['備註'] || '' }));
+  legacy('POE抽查日誌', SHEET_MAP.poeChecks.sheet, r => SHEET_MAP.poeChecks.toRow({ date: r['日期'], inspector: r['窗口'], site: r['地點'], item: r['項目'], result: r['結果'], defect: r['缺失事項'], deadline: r['改善期限'], improveStatus: r['改善狀態'], fileUrl: r['附件連結'], fileName: r['附件檔名'] }));
+  legacy('POE其他需求', SHEET_MAP.poeExtra.sheet, r => SHEET_MAP.poeExtra.toRow({ date: r['日期'], inspector: r['窗口'], description: r['說明'], fileUrl: r['附件連結'], fileName: r['附件檔名'] }));
+  const eq = r => ({ category: r['類別'], name: r['名稱'], location: r['位置'], model: r['型號'], installDate: r['安裝日期'], warranty: r['保固期限'], lastMaintenance: r['最近維護'], status: r['狀態'] || 'normal', vendor: r['負責廠商'], note: r['備註'] });
+  legacy('台中端', SHEET_MAP.equipTaichung.sheet, r => SHEET_MAP.equipTaichung.toRow(eq(r)));
+  legacy('通霄端', SHEET_MAP.equipTongxiao.sheet, r => SHEET_MAP.equipTongxiao.toRow(eq(r)));
 
-  const patrol = sheetJson('工作日誌').map(r => ({ date: r['日期'], site: r['地點'], personnel: r['人員'], timeRange: r['時段'], items: r['巡檢項目'], status: r['狀態'], abnormalNote: r['異常說明'], handledResult: r['處理結果'], signer: r['簽核人'] }));
-  const tomorrow = sheetJson('明日預計工作').map(r => ({ date: r['日期'], site: r['地點'], task: r['工作項目'], assignee: r['負責人員'], status: r['狀態'] || 'pending', doneDate: r['完成日期'] || '', note: r['備註'] || '' }));
-  const poeChecks = sheetJson('POE抽查日誌').map(r => ({ date: r['日期'], inspector: r['窗口'], site: r['地點'], item: r['項目'], result: r['結果'], defect: r['缺失事項'], deadline: r['改善期限'], improveStatus: r['改善狀態'] }));
-  const poeExtra = sheetJson('POE其他需求').map(r => ({ date: r['日期'], inspector: r['窗口'], description: r['說明'] }));
-  const equipT = sheetJson('台中端').map(r => ({ category: r['類別'], name: r['名稱'], location: r['位置'], model: r['型號'], installDate: r['安裝日期'], warranty: r['保固期限'], lastMaintenance: r['最近維護'], status: r['狀態'] || 'normal', vendor: r['負責廠商'], note: r['備註'] }));
-  const equipX = sheetJson('通霄端').map(r => ({ category: r['類別'], name: r['名稱'], location: r['位置'], model: r['型號'], installDate: r['安裝日期'], warranty: r['保固期限'], lastMaintenance: r['最近維護'], status: r['狀態'] || 'normal', vendor: r['負責廠商'], note: r['備註'] }));
-
-  const jobs = [
-    ...patrol.map(r => () => apiUpsert(SHEET_MAP.patrol.sheet, SHEET_MAP.patrol.toRow(r))),
-    ...tomorrow.map(r => () => apiUpsert(SHEET_MAP.tomorrow.sheet, SHEET_MAP.tomorrow.toRow(r))),
-    ...poeChecks.map(r => () => apiUpsert(SHEET_MAP.poeChecks.sheet, SHEET_MAP.poeChecks.toRow(r))),
-    ...poeExtra.map(r => () => apiUpsert(SHEET_MAP.poeExtra.sheet, SHEET_MAP.poeExtra.toRow(r))),
-    ...equipT.map(r => () => apiUpsert(SHEET_MAP.equipTaichung.sheet, SHEET_MAP.equipTaichung.toRow(r))),
-    ...equipX.map(r => () => apiUpsert(SHEET_MAP.equipTongxiao.sheet, SHEET_MAP.equipTongxiao.toRow(r))),
-  ];
-  if (jobs.length === 0) { alert('這份 Excel 裡沒有可辨識的資料列'); event.target.value = ''; return; }
-  if (!confirm(`即將把 ${jobs.length} 筆資料寫入 Google 雲端試算表，這個動作無法復原，確定要匯入嗎？`)) { event.target.value = ''; return; }
-  document.getElementById('content').innerHTML = '<div class="page"><p class="text-dim">匯入中，資料量較大時請耐心等候…</p></div>';
-  for (const job of jobs) {
-    try { await job(); } catch (err) { console.error('匯入某一列失敗', err); }
-  }
-  alert('匯入完成！（注意：監看紀錄表的原始 Word/PDF 檔案不會透過 Excel 匯入匯出，僅同步清單資訊）');
   event.target.value = '';
-  await loadAllData();
+  if (!jobs.length) { alert('這份 Excel 裡沒有可辨識的資料'); return; }
+  if (!confirm(`即將寫入 Google 雲端試算表：\n\n${summary.join('\n')}\n\n有編號的資料會「更新」同一筆，不會重複新增。確定要匯入嗎？`)) return;
+  let done = 0, fail = 0;
+  showBusyToast(`匯入中… 0 / ${jobs.length}`);
+  try {
+    await runLimited(jobs.map(j => () => j().then(() => done++, () => fail++).finally(() => showBusyToast(`匯入中… ${done + fail} / ${jobs.length}`))), 3);
+  } finally { __busyCount = 1; hideBusyToast(); }
+  alert(`匯入完成：成功 ${done} 筆${fail ? `，失敗 ${fail} 筆` : ''}`);
+  await syncNow(); applyFreshDB(true);
 }
 
 /* ============================= init ============================= */
