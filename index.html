@@ -253,6 +253,7 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 @media (max-width: 1100px) { .dash-grid3 { grid-template-columns: 1fr; } }
 .dash-card { border-radius: 10px; }
 .dash-card .card-head .btn { flex-shrink: 0; }
+.dash-week-frame { width: 100%; height: 178px; border: 0; display: block; }
 .dash-duty { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .dash-duty-day { background: var(--bg-panel-2); border: 1px solid transparent; border-radius: 6px; padding: 6px; min-height: 74px; display: flex; flex-direction: column; gap: 3px; }
 .dash-duty-day.wkend { background: rgba(255,176,32,.08); }
@@ -357,6 +358,33 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 .rp-recent { display: flex; flex-direction: column; gap: 8px; }
 .rp-item { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 @media (max-width: 700px) { .rc-add .input { width: 100% !important; flex: 1 1 100%; } .tmrw-legend { display: none; } }
+.embed-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.embed-frame { width: 100%; height: calc(100vh - 230px); min-height: 520px; border: 1px solid var(--line); border-radius: 10px; background: #fff; display: block; }
+.embed-setup { max-width: 640px; padding: 22px; border-radius: 12px; }
+.map3d-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; }
+.map3d-layout.panel-off { grid-template-columns: minmax(0, 1fr); } .map3d-layout.panel-off .cam-panel { display: none; }
+.cam-dot.unk { background: var(--amber); }
+@media (max-width: 1100px) { .map3d-layout { grid-template-columns: 1fr; } }
+.map3d-frame { height: calc(100vh - 200px); }
+.cam-panel { border-radius: 12px; max-height: calc(100vh - 150px); overflow-y: auto; position: sticky; top: 0; }
+.cam-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.cam-chip { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-family: monospace; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+.cam-chip:hover { border-color: var(--accent); }
+.cam-chip.on { background: #0F5F47; border-color: #0F5F47; color: #fff; }
+.cam-chip.ghost { border-style: dashed; color: var(--text-dim); font-family: inherit; }
+.cam-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.cam-dot.bad { background: var(--red); }
+.cam-head { border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: 10px; }
+.cam-code { font-size: 19px; font-weight: 800; font-family: monospace; letter-spacing: .02em; }
+.cam-add { display: flex; flex-direction: column; gap: 7px; background: var(--bg-panel-2); padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+.cam-timeline { display: flex; flex-direction: column; gap: 8px; border-left: 2px solid var(--line); padding-left: 12px; margin-left: 4px; }
+.cam-ev { position: relative; }
+.cam-ev::before { content: ''; position: absolute; left: -18px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); }
+.cam-ev-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; font-size: 12px; }
+.cam-kind { font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--bg-panel-2); color: var(--text-dim); }
+.cam-kind.k-現場通報 { background: rgba(255,90,95,.1); color: #D93C42; } .cam-kind.k-設備履歷 { background: rgba(16,185,129,.1); color: #0B8F63; }
+.cam-kind.k-路由器更換 { background: rgba(79,124,255,.1); color: var(--accent); } .cam-kind.k-巡檢異常 { background: rgba(255,176,32,.14); color: #A86F00; }
+.cam-empty { color: var(--text-dim); font-size: 12.5px; padding: 14px 4px; line-height: 1.7; }
 .inline-add { display: flex; flex-direction: column; gap: 8px; background: var(--bg-panel-2); padding: 12px; border-radius: 4px; margin-top: 8px; }
 
 .cal-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 14px; }
@@ -1833,6 +1861,7 @@ const NAV = [
   { key: 'router', label: '路由器更換表', floor: { theme: 'racks' } },
   { key: 'taichung', label: '台中端', floor: { site: '台中端', theme: 'site' } },
   { key: 'tongxiao', label: '通霄端', floor: { site: '通霄端', theme: 'site' } },
+  { key: 'map3d', label: '🗺 3D 配置圖', floor: { theme: 'gps' } },
   { key: 'gps', label: 'GPS機台資料表', floor: { theme: 'gps' } },
   { key: 'worktasks', label: '工作事項分類表', floor: { theme: 'board' } },
   // 外部系統：改成右側內嵌顯示，不跳新分頁，所以用 key（跟其他頁面一樣）。
@@ -1894,6 +1923,7 @@ function render() {
   else if (state.page === 'taichung') c.innerHTML = renderEquip('台中端', 'equipTaichung');
   else if (state.page === 'tongxiao') c.innerHTML = renderEquip('通霄端', 'equipTongxiao');
   else if (state.page === 'gps') c.innerHTML = renderGps();
+  else if (state.page === 'map3d') c.innerHTML = renderMap3d();
   else if (state.page === 'worktasks') { c.innerHTML = renderWorktasks(); const wf = document.getElementById('worktasksFrame'); if (wf) wf.srcdoc = WORKTASKS_HTML; }
   else if (state.page === 'airTaichung') c.innerHTML = renderAirStation('空氣站資訊（台中）', 'http://inms.amitie.com.tw/app/ui/people-supervisor/uae-taichung');
   else if (state.page === 'airTongxiao') c.innerHTML = renderAirStation('空氣站資訊（通霄）', 'http://inms.amitie.com.tw/app/ui/people-supervisor/uae-tongxiao');
@@ -2013,7 +2043,7 @@ function renderDashboard() {
   <div class="dash-hero">
     <div>
       <h1 class="page-title" style="margin:0 0 4px;">${hi}${userName?'，'+esc(userName):''}</h1>
-      <div class="text-dim" style="font-size:13px;">${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}（${WD[now.getDay()]}）・今日值班：${dutyToday.length ? dutyToday.map(d => esc(d.person)).join('、') : '<span class="warn-text">未排班</span>'}</div>
+      <div class="text-dim" style="font-size:13px;">${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}（${WD[now.getDay()]}）</div>
     </div>
     <div class="dash-hero-chips">${patrolPill('台中端')}${patrolPill('通霄端')}<button class="btn primary small" onclick="openDailyReport()">📋 今日回報</button></div>
   </div>
@@ -2031,8 +2061,9 @@ function renderDashboard() {
 
   <div class="dash-grid3">
     <div class="card dash-card">
-      <div class="card-head"><span>📅 本週值班</span><button class="btn ghost small" onclick="goPage('duty')">排班管理</button></div>
-      <div class="dash-duty">${weekCells}</div>
+      <div class="card-head"><span>📅 本週值班</span><button class="btn ghost small" onclick="goPage('duty')">開啟排班表</button></div>
+      ${dutyWeekUrl() ? `<iframe class="dash-week-frame" src="${esc(dutyWeekUrl())}" title="本週值班"></iframe>`
+        : `<div class="text-dim" style="font-size:12.5px;line-height:1.7;">還沒設定排班表網址。<button class="btn ghost small" style="margin-top:6px;" onclick="goPage('duty')">前往設定</button></div>`}
     </div>
     <div class="card dash-card">
       <div class="card-head"><span>🗂 監看紀錄・近 7 日</span><button class="btn ghost small" onclick="goPage('monitor')">前往上傳</button></div>
@@ -2071,7 +2102,7 @@ function thisWeekMonday() {
   d.setDate(d.getDate()+diff);
   return d;
 }
-function renderDuty() {
+function renderDutySimple() {
   const cursor = state.dutyCursor;
   const year = cursor.getFullYear(), month = cursor.getMonth();
   const daysInMonth = new Date(year, month+1, 0).getDate();
@@ -2109,8 +2140,7 @@ function renderDuty() {
   while (cells.length % 7 !== 0) cells.push(`<div class="duty-cal-cell empty"></div>`); // 補滿最後一週，格狀排版才會整齊
 
   return `
-  <h1 class="page-title">📅 值班排班表</h1>
-  <p class="text-dim" style="margin-bottom:16px;">監看CCTV人員排班，含假日加班與請假代班標記。點日期格裡的人員姓名可編輯/刪除，點「＋」新增當天排班。</p>
+  <p class="text-dim" style="margin-bottom:16px;">首頁「本週值班」讀取這裡的資料。監看CCTV人員排班，含假日加班與請假代班標記。點日期格裡的人員姓名可編輯/刪除，點「＋」新增當天排班。</p>
   <div class="cal-head" style="justify-content:flex-start;gap:16px;margin-bottom:14px;">
     <button class="icon-btn" onclick="shiftDutyMonth(-1)">◀ 上個月</button>
     <span class="mono">${year} / ${String(month+1).padStart(2,'0')}</span>
@@ -2852,6 +2882,169 @@ async function submitReport(btn) {
     window.__rp = { site: r.site, type: '', files: [] };
     renderKeep(); showToast('✓ 通報已送出，已加入待辦', { tone: 'ok' });
   } catch (err) { alert('送出失敗：' + err); btn.disabled = false; btn.textContent = '送出通報'; }
+}
+
+/* ============================= 值班排班表：內嵌「CCTV 排班表」網頁版（Apps Script） =============================
+   排班表本身是另一個 Apps Script 網頁應用程式（有自己的試算表、勞基法檢查、修改紀錄），
+   這裡直接把它嵌進來，資料不搬家、功能完全一樣；網址存在共用設定，大家只要設定一次。
+================================================================================================= */
+function dutyAppUrl() { return String(getSetting('duty_app_url', '') || '').trim(); }
+function dutyWeekUrl() { const u = dutyAppUrl(); return u ? u + (u.includes('?') ? '&' : '?') + 'view=week' : ''; }
+function renderDuty() {
+  const url = dutyAppUrl();
+  const body = url ? `
+    <div class="embed-bar">
+      <span class="text-dim" style="font-size:12px;">資料存在「CCTV 排班表」試算表；需用公司 Google 帳號登入才能編輯。</span>
+      <span style="flex:1"></span>
+      <button class="btn ghost small" onclick="document.getElementById('dutyFrame').src=document.getElementById('dutyFrame').src">↻ 重新載入</button>
+      <a class="btn ghost small" href="${esc(url)}" target="_blank" rel="noopener">↗ 開新分頁</a>
+      <button class="btn ghost small" onclick="setEmbedUrl('duty_app_url','CCTV 排班表網頁版網址')">⚙ 網址設定</button>
+    </div>
+    <iframe id="dutyFrame" class="embed-frame" src="${esc(url)}" allow="clipboard-write"></iframe>
+    <p class="text-dim" style="font-size:12px;margin-top:8px;">如果框內顯示「拒絕連線」或要求登入：通常是瀏覽器同時登入多個 Google 帳號，請按「開新分頁」使用。</p>`
+  : `<div class="card embed-setup">
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">把「CCTV 排班表」網頁版放進來</div>
+      <ol class="text-dim" style="font-size:13px;line-height:1.9;margin:0 0 12px;padding-left:20px;">
+        <li>打開排班表的 Apps Script →「部署」→「管理部署作業」</li>
+        <li>複製「網頁應用程式」網址（結尾是 <span class="mono">/exec</span>）</li>
+        <li>貼到下面，按儲存（大家共用，只要設定一次）</li></ol>
+      <div style="display:flex;gap:8px;"><input class="input" style="flex:1" id="dutyUrlIn" placeholder="https://script.google.com/macros/s/……/exec"><button class="btn primary" style="flex:none;white-space:nowrap;" onclick="saveEmbedUrl('duty_app_url', document.getElementById('dutyUrlIn').value)">儲存</button></div>
+    </div>`;
+  return `<h1 class="page-title">📅 值班排班表</h1>${body}`;
+}
+function setEmbedUrl(key, label) {
+  openModal(label, `<div class="form-grid"><input class="input" id="embedUrlIn" value="${esc(getSetting(key, '') || '')}" placeholder="https://…">
+    <div class="row-end"><button class="btn ghost" onclick="saveEmbedUrl('${key}','')">清除</button><button class="btn primary" onclick="saveEmbedUrl('${key}', document.getElementById('embedUrlIn').value)">儲存</button></div></div>`);
+}
+function saveEmbedUrl(key, v) {
+  v = String(v || '').trim();
+  if (v && !/^https:\/\//i.test(v)) { alert('網址要以 https:// 開頭'); return; }
+  saveSetting(key, v); closeModal(); renderKeep(); showToast(v ? '✓ 網址已儲存' : '已清除網址', { tone: 'ok' });
+}
+
+/* ============================= 🗺 3D 配置圖 ＋ 攝影機履歷 =============================
+   左邊：你的「NMDC 工區 3D 配置圖」網頁（內嵌）。右邊：攝影機履歷面板。
+   點右邊攝影機（或 3D 圖上的攝影機，需在 3D 檔加一行通知，見下方 CAMERA_MSG）→
+   列出這台攝影機的所有紀錄：工作日誌待辦、現場通報、巡檢異常、路由器更換，並可直接新增維修／保養／更換紀錄。
+   編號比對規則：B-固定-09、固定09、固定9、B固9 視為同一台；A＝台中端、B＝通霄端。
+   3D 圖要通知平台時：window.parent.postMessage({ type: 'cctv-camera', code: 'B-固定-09' }, '*')
+=========================================================================================== */
+const DEFAULT_CAMERAS = {
+  '台中端': [],
+  '通霄端': ['B-固定-09','B-固定-10','B-固定-11','B-固定-12','B-固定-13','B-門禁攝影機-01','B-門禁攝影機-02','B-移動-03','B-移動-04','B-移動-05','B-移動-06','B-移動-07','B-移動-08','B-移動-09','B-移動-10'],
+};
+const CAM_RE = /([AB])?\s*-?\s*(固定|固|移動|移|門禁攝影機|門禁)\s*-?\s*0*(\d{1,3})/g;
+function camKind(k) { return /^固/.test(k) ? '固' : /^移/.test(k) ? '移' : '門'; }
+function camKey(code) { CAM_RE.lastIndex = 0; const m = CAM_RE.exec(String(code || '')); return m ? camKind(m[2]) + Number(m[3]) : String(code || '').trim(); }
+function camSiteOf(code, fallback) { const m = /^\s*([AB])/.exec(code || ''); return m ? (m[1] === 'A' ? '台中端' : '通霄端') : fallback; }
+function camKeysIn(text) { const out = new Set(); let m; CAM_RE.lastIndex = 0; while ((m = CAM_RE.exec(String(text || '')))) out.add(camKind(m[2]) + Number(m[3])); return out; }
+function cameraList(site) {
+  const from3d = (window.__map3d && window.__map3d.cams || []).filter(c => c.site === site).map(c => c.code);
+  if (from3d.length) return from3d.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const s = getSetting('camera_list', null), base = (s && Array.isArray(s[site])) ? s[site].slice() : DEFAULT_CAMERAS[site].slice();
+  const keys = new Set(base.map(camKey));
+  DB.router.filter(r => r.site === site && r.code).forEach(r => { const k = camKey(r.code); if (!keys.has(k) && /固|移|門/.test(r.code)) { keys.add(k); base.push(r.code); } });
+  return base;
+}
+// 某台攝影機的所有紀錄（新 → 舊）
+function cameraHistory(site, code) {
+  const key = camKey(code), out = [], structured = /^[固移門]\d+$/.test(key);
+  const mentions = text => structured ? camKeysIn(text).has(key) : String(text || '').toUpperCase().includes(String(code).toUpperCase());
+  DB.tomorrow.filter(t => t.site === site && mentions((t.task || '') + ' ' + (t.note || ''))).forEach(t => {
+    const { iso, text } = splitTomorrowDate(t), st = tmrwStatusOf(t);
+    out.push({ date: (st !== 'pending' && t.doneDate) || iso || t.date, kind: /【通報】/.test(t.task) ? '現場通報' : /【履歷/.test(t.task) ? '設備履歷' : '工作日誌', text, note: t.note, st, id: t.id, photos: t.photos });
+  });
+  DB.patrol.filter(p => p.site === site && mentions(p.abnormalNote)).forEach(p => out.push({ date: p.date, kind: '巡檢異常', text: p.abnormalNote, photos: p.photos }));
+  DB.router.filter(r => r.site === site && camKey(r.code) === key).forEach(r => {
+    DB.routerLog.filter(l => l.equipId === r.id).forEach(l => out.push({ date: cleanDate(l.date), kind: '路由器更換', text: `更換為 ${l.version}${l.note ? '（' + l.note + '）' : ''}` }));
+  });
+  return out.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+}
+function camOpenCount(site, code) { return cameraHistory(site, code).filter(h => h.st && h.st !== 'done').length; }
+function selectCamera(code, site) {
+  window.__cam = { site: site || camSiteOf(code, (window.__cam || {}).site || '通霄端'), code };
+  if (state.page !== 'map3d') goPage('map3d'); else { const p = document.getElementById('camPanel'); if (p) p.innerHTML = camPanelHtml(); }
+}
+// 3D 配置圖（Apps Script 網頁）送來的訊息：準備好了／攝影機清單／點了某台攝影機
+window.__map3d = { win: null, cams: (() => { try { return JSON.parse(localStorage.getItem('cctv-3d-cams') || 'null'); } catch (e) { return null; } })() };
+window.addEventListener('message', e => {
+  const d = e.data; if (!d || typeof d !== 'object' || d.from !== 'nmdc-3d') return;
+  if (!/(\.googleusercontent\.com|script\.google\.com)$/.test(String(e.origin || '').replace(/:\d+$/, '')) && e.origin !== (() => { try { return new URL(getSetting('map3d_url', '')).origin; } catch (x) { return ''; } })()) return;
+  window.__map3d.win = e.source;
+  if (d.type === 'cctv-cameras' && Array.isArray(d.list)) {
+    window.__map3d.cams = d.list.slice(0, 300).map(c => ({ code: String(c.code || '').slice(0, 40), name: String(c.name || '').slice(0, 60), site: c.site === '台中端' ? '台中端' : '通霄端', status: String(c.status || ''), camType: String(c.camType || '') })).filter(c => c.code);
+    try { localStorage.setItem('cctv-3d-cams', JSON.stringify(window.__map3d.cams)); } catch (x) {}
+    const p = document.getElementById('camPanel'); if (p) p.innerHTML = camPanelHtml();
+  } else if (d.type === 'cctv-camera' && d.code) {
+    window.__cam = { site: d.site === '台中端' ? '台中端' : '通霄端', code: String(d.code).slice(0, 40) };
+    const p = document.getElementById('camPanel'); if (p) { window.__camOpen = true; p.innerHTML = camPanelHtml(); document.querySelector('.map3d-layout')?.classList.remove('panel-off'); }
+  }
+});
+// 在平台點攝影機 → 3D 圖飛過去
+function pickCamera(code, site) {
+  selectCamera(code, site);
+  if (window.__map3d.win) { try { window.__map3d.win.postMessage({ type: 'cctv-select', code, site }, '*'); } catch (e) {} }
+}
+function cam3dInfo(site, code) { return (window.__map3d.cams || []).find(c => c.site === site && (c.code === code || camKey(c.code) === camKey(code))); }
+function camPanelHtml() {
+  const c = window.__cam || (window.__cam = { site: '通霄端', code: '' });
+  const list = cameraList(c.site);
+  const chips = list.map(code => { const n = camOpenCount(c.site, code), i3 = cam3dInfo(c.site, code), bad = n || (i3 && i3.status === 'bad');
+    return `<button class="cam-chip ${camKey(code)===camKey(c.code)?'on':''}" title="${esc(i3 && i3.name || '')}${n ? `｜${n} 筆未結案` : ''}" onclick="pickCamera('${esc(code)}','${c.site}')"><i class="cam-dot ${bad?'bad':i3&&i3.status==='unk'?'unk':''}"></i>${esc(code)}</button>`; }).join('') || '<span class="text-dim" style="font-size:12px;">尚未設定攝影機清單</span>';
+  let detail = '<div class="cam-empty">點上方攝影機，查看它的維修、保養、更換紀錄</div>';
+  if (c.code) {
+    const hist = cameraHistory(c.site, c.code), open = hist.filter(h => h.st && h.st !== 'done').length;
+    const i3 = cam3dInfo(c.site, c.code);
+    detail = `<div class="cam-head"><div><div class="cam-code">${esc(c.code)}</div><div class="text-dim" style="font-size:12px;">${c.site}${i3 && i3.name ? '・' + esc(i3.name) : ''}・平台紀錄 ${hist.length} 筆${open ? `・<span class="warn-text">${open} 筆未結案</span>` : ''}</div></div></div>
+      <div class="cam-add">
+        <div class="tmrw-seg" style="grid-template-columns:repeat(4,1fr);">${['維修','保養','更換設備','調整'].map(t => `<button type="button" class="${(window.__camType||'維修')===t?'on done':''}" onclick="window.__camType='${t}';document.getElementById('camPanel').innerHTML=camPanelHtml()">${t}</button>`).join('')}</div>
+        <div style="display:flex;gap:6px;"><input class="input" type="date" id="camDate" value="${todayStr()}" style="width:150px;flex:none;"><select class="input" id="camSt" style="width:100px;flex:none;"><option value="done">已完成</option><option value="pending">待完成</option></select></div>
+        <textarea class="input" id="camNote" placeholder="例如：鏡頭被風吹偏，已重新固定並調整角度" style="min-height:56px;"></textarea>
+        <button class="btn primary" style="justify-content:center;" onclick="addCameraRecord(this)">＋ 新增到這台的履歷</button>
+      </div>
+      <div class="cam-timeline">${hist.map(h => `<div class="cam-ev">
+        <div class="cam-ev-top"><span class="mono text-dim">${h.date ? tmrwMD(h.date) : '—'}</span><span class="cam-kind k-${h.kind}">${h.kind}</span>
+        ${h.st ? `<button class="tmrw-pill ${h.st}" style="margin-left:auto;" onclick="openTmrwPop('${h.id}', this)">${TMRW_STATUS[h.st].sym} ${TMRW_STATUS[h.st].label}</button>` : ''}</div>
+        <div style="font-size:13px;line-height:1.5;">${esc(h.text)}</div>${h.note ? `<div class="tmrw-note">📝 ${esc(h.note)}</div>` : ''}${patrolPhotoThumbs(h.photos)}</div>`).join('') || '<div class="cam-empty">還沒有紀錄。工作日誌、現場通報裡寫到這台的編號（例如「固定09」）都會自動出現在這裡。</div>'}</div>`;
+  }
+  return `<div class="rp-seg" style="margin-bottom:10px;">${['台中端','通霄端'].map(s => `<button class="${c.site===s?'on '+(s==='台中端'?'tc':'tx'):''}" style="padding:8px;font-size:13px;" onclick="window.__cam={site:'${s}',code:''};document.getElementById('camPanel').innerHTML=camPanelHtml()">${s}</button>`).join('')}</div>
+    <div class="cam-chips">${chips}${(window.__map3d.cams || []).length ? '<span class="text-dim" style="font-size:11px;align-self:center;">清單同步自 3D 配置圖</span>' : '<button class="cam-chip ghost" onclick="editCameraList()">⚙ 編輯清單</button>'}</div>
+    ${detail}`;
+}
+async function addCameraRecord(btn) {
+  const c = window.__cam, note = document.getElementById('camNote').value.trim(), type = window.__camType || '維修';
+  const date = document.getElementById('camDate').value || todayStr(), st = document.getElementById('camSt').value;
+  if (!note) { document.getElementById('camNote').focus(); return; }
+  btn.disabled = true; btn.textContent = '儲存中…';
+  try {
+    await saveRec('tomorrow', { site: c.site, task: `${tmrwMD(date)} 【履歷・${type}】${c.code}：${note}`, assignee: currentUserName(), status: st, date, note: '', doneDate: st === 'done' ? date : '', photos: [] }, { noRender: true });
+    document.getElementById('camPanel').innerHTML = camPanelHtml(); showToast(`✓ 已加入 ${c.code} 履歷`, { tone: 'ok' });
+  } catch (err) { alert('儲存失敗：' + err); btn.disabled = false; btn.textContent = '＋ 新增到這台的履歷'; }
+}
+function editCameraList() {
+  openModal('編輯攝影機清單', `<div class="form-grid">
+    <p class="text-dim" style="margin:0;font-size:12.5px;">一行一台，建議用 3D 配置圖上的編號（例如 B-固定-09）。路由器更換表裡的攝影機會自動加入。</p>
+    <div style="display:flex;gap:10px;">${['台中端','通霄端'].map((s, i) => `<label class="field" style="flex:1"><span class="field-label">${s}</span><textarea class="input" id="camL${i}" style="min-height:220px;">${esc(((getSetting('camera_list', null) || DEFAULT_CAMERAS)[s] || []).join('\n'))}</textarea></label>`).join('')}</div>
+    <div class="row-end"><button class="btn primary" onclick="saveCameraList()">儲存</button></div></div>`, true);
+}
+function saveCameraList() {
+  const lines = id => document.getElementById(id).value.split('\n').map(s => s.trim()).filter(Boolean);
+  saveSetting('camera_list', { '台中端': lines('camL0'), '通霄端': lines('camL1') }); closeModal(); renderKeep();
+}
+function renderMap3d() {
+  const url = String(getSetting('map3d_url', '') || '').trim();
+  const left = url
+    ? `<div class="embed-bar"><span class="text-dim" style="font-size:12px;">3D 圖上的設備卡＝報修、保養、零件、檢點；右邊面板＝平台的工作日誌、通報、巡檢、路由器紀錄。兩邊點攝影機會互相連動。</span><span style="flex:1"></span>
+        <a class="btn ghost small" href="${esc(url)}" target="_blank" rel="noopener">↗ 開新分頁</a>
+        <button class="btn ghost small" onclick="setEmbedUrl('map3d_url','3D 配置圖網址')">⚙ 網址設定</button></div>
+       <iframe class="embed-frame map3d-frame" src="${esc(url)}" allow="fullscreen"></iframe>`
+    : `<div class="card embed-setup" style="height:100%;">
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px;">放入「NMDC 工區 3D 配置圖」</div>
+        <p class="text-dim" style="font-size:13px;line-height:1.8;margin:0 0 12px;">貼上 3D 配置圖 Apps Script 網頁的網址（部署 → 管理部署作業 → 網頁應用程式網址，結尾 /exec）。<br>還沒有網址的話，右邊的攝影機履歷已經可以先用。</p>
+        <div style="display:flex;gap:8px;"><input class="input" id="mapUrlIn" placeholder="https://…"><button class="btn primary" style="flex:none;white-space:nowrap;" onclick="saveEmbedUrl('map3d_url', document.getElementById('mapUrlIn').value)">儲存</button></div></div>`;
+  return `<div class="worklog-title"><h1 class="page-title" style="margin:0;">🗺 3D 配置圖・攝影機履歷</h1>
+    <button class="btn ghost small" onclick="document.querySelector('.map3d-layout').classList.toggle('panel-off')">⇆ 顯示／隱藏平台紀錄面板</button></div>
+  <div class="map3d-layout"><div class="map3d-left">${left}</div><aside class="card cam-panel" id="camPanel">${camPanelHtml()}</aside></div>`;
 }
 
 /* ============================= 監看紀錄表 ============================= */
@@ -4197,12 +4390,7 @@ const FLOOR_STATUS = {
     return { st: nd.length ? 'warn' : 'ok', msg: nd.length ? nd.join('、') + ' 今日尚未巡檢' : '',
       rows: [['今日巡檢', (2 - nd.length) + ' / 2 端'], ['明日工作待辦', c.pending || 0], ['明日工作未完成', c.incomplete || 0]] };
   },
-  duty() {
-    const t = todayStr(), names = DB.duty.filter(x => x.date === t).map(x => x.person);
-    let un = 0; if (typeof thisWeekMonday === 'function') weekDatesFrom(thisWeekMonday()).forEach(ds => { if (ds >= t && !DB.duty.some(x => x.date === ds)) un++; });
-    return { st: names.length ? 'ok' : 'warn', msg: names.length ? '' : '今日尚未排班',
-      rows: [['今日值班', names.join('、') || '未排班'], ['本週未排班', un + ' 天']] };
-  },
+  duty() { return { st: 'none', rows: [['排班', dutyAppUrl() ? 'CCTV 排班表（內嵌）' : '尚未設定網址']] }; },
   worklog() {
     const t = todayStr(), n = DB.patrol.filter(p => p.date === t).length, c = planCounts();
     return { st: c.incomplete ? 'warn' : 'ok', msg: c.incomplete ? `${c.incomplete} 項明日工作未完成` : '',
