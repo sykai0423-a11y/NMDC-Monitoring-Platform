@@ -231,6 +231,58 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 .tmrw-seg button.on.pending { color: #A86F00; border-color: var(--amber); background: rgba(255,176,32,.12); font-weight: 600; }
 .tmrw-pop textarea.input { min-height: 64px; }
 .tmrw-pop-hint { font-size: 11px; color: var(--text-dim); margin-right: auto; align-self: center; }
+/* ===== 首頁儀表板（實用版） ===== */
+.dash-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.dash-hero-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.dash-chip { border: 1px solid; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; font-family: inherit; font-weight: 600; }
+.dash-chip.ok { color: #0B8F63; border-color: rgba(16,185,129,.45); background: rgba(16,185,129,.08); }
+.dash-chip.bad { color: #D93C42; border-color: rgba(255,90,95,.45); background: rgba(255,90,95,.07); }
+.dash-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+@media (max-width: 1100px) { .dash-kpis { grid-template-columns: repeat(2, 1fr); } }
+.dash-kpi { position: relative; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 13px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; font-family: inherit; overflow: hidden; transition: transform .12s, box-shadow .12s; }
+.dash-kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+.dash-kpi.red::before { background: var(--red); } .dash-kpi.amber::before { background: var(--amber); } .dash-kpi.green::before { background: var(--green); }
+.dash-kpi:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(30,34,53,.08); }
+.dash-kpi-label { font-size: 12px; color: var(--text-dim); }
+.dash-kpi-val { font-size: 28px; font-weight: 700; line-height: 1.15; color: var(--text); font-family: "SFMono-Regular", Consolas, monospace; }
+.dash-kpi.red .dash-kpi-val { color: #D93C42; }
+.dash-kpi-sub { font-size: 11.5px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-board { max-height: 470px; }
+.dash-board .tmrw-head { flex-wrap: wrap; }
+.dash-grid3 { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; margin-top: 18px; }
+@media (max-width: 1100px) { .dash-grid3 { grid-template-columns: 1fr; } }
+.dash-card { border-radius: 10px; }
+.dash-card .card-head .btn { flex-shrink: 0; }
+.dash-duty { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.dash-duty-day { background: var(--bg-panel-2); border: 1px solid transparent; border-radius: 6px; padding: 6px; min-height: 74px; display: flex; flex-direction: column; gap: 3px; }
+.dash-duty-day.wkend { background: rgba(255,176,32,.08); }
+.dash-duty-day.today { border-color: var(--accent); background: rgba(79,124,255,.08); }
+.dash-duty-head { font-size: 11.5px; font-weight: 600; display: flex; justify-content: space-between; color: var(--text); }
+.dash-duty-head span { color: var(--text-dim); font-weight: 400; font-family: monospace; }
+.dash-duty-name { font-size: 11.5px; display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dash-duty-name i { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dash-mon { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.dash-mon-cell { border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; font-family: inherit; }
+.dash-mon-cell span { font-size: 12px; font-weight: 600; font-family: monospace; }
+.dash-mon-cell small { font-size: 10.5px; color: var(--text-dim); }
+.dash-mon-cell b { font-size: 11px; margin-top: 2px; }
+.dash-mon-cell.ok { background: rgba(16,185,129,.08); border-color: rgba(16,185,129,.4); } .dash-mon-cell.ok b { color: #0B8F63; }
+.dash-mon-cell.miss { background: rgba(255,90,95,.07); border-color: rgba(255,90,95,.45); } .dash-mon-cell.miss b { color: #D93C42; }
+.dash-mon-cell.off b { color: var(--text-dim); font-weight: 400; }
+.dash-mon-cell:hover { box-shadow: 0 0 0 3px rgba(79,124,255,.12); }
+.dash-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--text-dim); margin-top: 10px; }
+.dash-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; background: #ddd; }
+.dash-legend i.ok { background: var(--green); } .dash-legend i.miss { background: var(--red); } .dash-legend i.off { background: #C9CDD8; }
+.dash-patrol-row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; padding: 5px 0; }
+.dash-patrol-row > span:first-child { width: 48px; color: var(--text-dim); }
+.dash-patrol-row b { font-family: monospace; font-size: 12px; margin-left: auto; color: var(--text-dim); }
+.dash-dots { display: flex; gap: 5px; }
+.dash-dot { width: 14px; height: 14px; border-radius: 4px; background: var(--bg-panel-2); border: 1px solid var(--line); }
+.dash-dot.ok { background: var(--green); border-color: var(--green); }
+.dash-dot.today { outline: 2px solid rgba(79,124,255,.45); outline-offset: 1px; }
+.dash-mini-row { display: flex; gap: 10px; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.dash-mini-row:last-child { border-bottom: none; }
+.dash-mini-row .mono { width: 40px; flex-shrink: 0; color: var(--text-dim); }
 .inline-add { display: flex; flex-direction: column; gap: 8px; background: var(--bg-panel-2); padding: 12px; border-radius: 4px; margin-top: 8px; }
 
 .cal-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 14px; }
@@ -650,7 +702,8 @@ async function reloadOne(type) {
 }
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
-function todayStr() { return new Date().toISOString().slice(0,10); }
+// 用本地日期（台灣時區）。原本用 toISOString 會在早上 8 點前算成前一天。
+function todayStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function fileToBase64(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
 function esc(s) { return (s ?? '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function openFile(url) { if (url) window.open(url, '_blank'); }
@@ -1605,104 +1658,133 @@ function toggleDashExpand(key) {
   render();
 }
 
+// ── 首頁儀表板（實用版）：今日概況 → 重點數字 → 兩端待辦看板（可直接打勾） → 值班／監看／巡檢 ──
+function localISO(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function daysAgoISO(n) { const d = new Date(); d.setDate(d.getDate() - n); return localISO(d); }
+window.__dashTab = window.__dashTab || { '台中端': 'open', '通霄端': 'open' };
+const DASH_TABS = [['open','未結案'],['overdue','逾期'],['pending','待完成'],['incomplete','未完成'],['done','已完成']];
+function dashMatch(it, tab, today, weekAgo) {
+  const st = tmrwStatusOf(it);
+  if (tab === 'open') return st !== 'done';
+  if (tab === 'overdue') { const { iso } = splitTomorrowDate(it); return st === 'pending' && iso && iso < today; }
+  if (tab === 'week') return st === 'done' && (it.doneDate || '') >= weekAgo;
+  return st === tab;
+}
+function setDashTab(site, tab) {
+  if (site === 'both') window.__dashTab = { '台中端': tab, '通霄端': tab };
+  else window.__dashTab[site] = window.__dashTab[site] === tab && tab !== 'open' ? 'open' : tab;
+  const el = document.getElementById('dashBoards');
+  if (el) { el.innerHTML = dashBoard('台中端') + dashBoard('通霄端'); if (site === 'both') el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else render();
+}
+function dashBoard(site) {
+  const today = todayStr(), weekAgo = daysAgoISO(6);
+  const all = DB.tomorrow.filter(t => t.site === site);
+  const tab = window.__dashTab[site] || 'open';
+  const cnt = {}; DASH_TABS.concat([['week']]).forEach(([k]) => cnt[k] = all.filter(it => dashMatch(it, k, today, weekAgo)).length);
+  const byDone = tab === 'done' || tab === 'week';
+  const key = it => byDone ? (it.doneDate || tomorrowSortKey(it)) : tomorrowSortKey(it);
+  const items = all.filter(it => dashMatch(it, tab, today, weekAgo)).sort((a, b) => key(b).localeCompare(key(a))); // 新 → 舊
+  const rows = items.map(it => {
+    const { label, text, iso } = splitTomorrowDate(it);
+    const st = tmrwStatusOf(it), S = TMRW_STATUS[st];
+    const overdue = st === 'pending' && iso && iso < today;
+    const dd = st !== 'pending' && it.doneDate ? tmrwMD(it.doneDate) : '';
+    return `<tr class="tmrw-row st-${st}">
+      <td class="tmrw-date ${overdue?'overdue':''}">${esc(label)}</td>
+      <td class="tmrw-task"><span class="tmrw-task-text">${esc(text)}</span>${it.assignee?`<span class="tmrw-who">${esc(it.assignee)}</span>`:''}${overdue?'<span class="tmrw-tag-overdue">逾期</span>':''}
+        ${it.note ? `<div class="tmrw-note">📝 ${esc(it.note)}</div>` : ''}</td>
+      <td class="tmrw-status" style="width:120px;"><button class="tmrw-pill ${st}" onclick="openTmrwPop('${it.id}', this)" title="點擊設定狀態、日期與說明">${S.sym} ${S.label}${dd?` <span class="tmrw-pill-date">${dd}</span>`:''}</button></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="3" class="tmrw-empty">${tab==='open'||tab==='overdue' ? '🎉 目前沒有需要處理的項目' : '沒有項目'}</td></tr>`;
+  const tabs = DASH_TABS.map(([k, l]) => `<button class="tmrw-stat ${tab===k?'on':''}" onclick="setDashTab('${site}','${k}')">${l}<b>${cnt[k]}</b></button>`).join('')
+    + (tab === 'week' ? `<button class="tmrw-stat on" onclick="setDashTab('${site}','open')" title="返回未結案">近7天完成<b>${cnt.week}</b> ✕</button>` : '');
+  return `<div class="tmrw-col ${site==='台中端'?'tc':'tx'} dash-board" data-site="${site}">
+    <div class="tmrw-head"><span class="tmrw-head-title">${site}</span><span class="tmrw-head-stats">${tabs}</span></div>
+    <table class="tmrw-table"><tbody>${rows}</tbody></table>
+  </div>`;
+}
+function dashOpenMonitor(key) {
+  const [y, m] = key.split('-').map(Number);
+  state.monitorCursor = new Date(y, m - 1, 1); state.monitorSelected = key; goPage('monitor');
+}
+
 function renderDashboard() {
-  const patrol = DB.patrol;
-  const tomorrow = DB.tomorrow;
-  const poeChecks = DB.poeChecks;
-  const monitorFiles = DB.monitorFiles;
-  const reservations = DB.poeReservation;
-  const today = todayStr();
+  const today = todayStr(), weekAgo = daysAgoISO(6);
+  const now = new Date(), WD = ['日','一','二','三','四','五','六'];
+  const tasks = DB.tomorrow;
+  const openOf = s => tasks.filter(t => (!s || t.site === s) && tmrwStatusOf(t) !== 'done').length;
+  const overdue = tasks.filter(t => dashMatch(t, 'overdue', today, weekAgo)).length;
+  const weekDone = tasks.filter(t => dashMatch(t, 'week', today, weekAgo)).length;
 
-  const DASH_STATUS_LABEL = { done: '已完成', pending: '待辦', incomplete: '未完成' };
-  const DASH_STATUS_COLOR = { done: 'var(--green)', pending: 'var(--amber)', incomplete: 'var(--red)' };
-  function siteCard(site) {
-    const done = patrol.some(p => p.date === today && p.site === site);
-    const plans = tomorrow.filter(t => t.site === site);
-    const counts = { done:0, pending:0, incomplete:0 };
-    plans.forEach(p => counts[p.status] = (counts[p.status]||0)+1);
-    const panels = ['done','pending','incomplete'].map(k => {
-      const expandKey = site + '__' + k;
-      if (!state.dashboardExpanded[expandKey]) return '';
-      const items = plans.filter(p => p.status === k).slice().sort((a, b) => tomorrowSortKey(a).localeCompare(tomorrowSortKey(b)));
-      const body = items.length
-        ? `<div class="reminder-list">${items.map(p => `<div class="reminder-item"><span>${esc(p.task||'（未填寫工作項目）')}${p.note?`<br><span class="text-dim" style="font-size:12px;">📝 ${esc(p.note)}</span>`:''}</span><span class="text-dim">${esc(p.assignee||'')}</span></div>`).join('')}</div>`
-        : `<p class="text-dim" style="margin:0;">目前沒有項目</p>`;
-      return `<div class="dash-expand-panel">
-        <div class="dash-expand-head"><span style="color:${DASH_STATUS_COLOR[k]};">${DASH_STATUS_LABEL[k]}（${counts[k]||0}）</span><button class="dash-expand-close" onclick="toggleDashExpand('${expandKey}')" title="收合">×</button></div>
-        ${body}
-      </div>`;
-    }).join('');
-    return `<div class="viewfinder card">
-      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-      <div class="card-head"><span>${site}</span><span class="pill ${done?'pill-green':'pill-red'}">${done?'今日已巡檢':'今日尚未巡檢'}</span></div>
-      <div class="light-row">
-        <button class="status-light" onclick="toggleDashExpand('${site}__done')"><span class="dot" style="background:var(--green)"></span>${counts.done||0} 已完成</button>
-        <button class="status-light" onclick="toggleDashExpand('${site}__pending')"><span class="dot" style="background:var(--amber)"></span>${counts.pending||0} 待辦</button>
-        <button class="status-light" onclick="toggleDashExpand('${site}__incomplete')"><span class="dot" style="background:var(--red)"></span>${counts.incomplete||0} 未完成</button>
-      </div>
-      ${panels}
-    </div>`;
-  }
+  // 監看紀錄：近 7 天（昨天往前）
+  const mon = [];
+  for (let i = 7; i >= 1; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = localISO(d); const r = DB.monitorFiles[k]; mon.push({ k, wd: WD[d.getDay()], st: !r ? 'miss' : r.filename === MONITOR_NO_WORK ? 'off' : 'ok' }); }
+  const monMiss = mon.filter(m => m.st === 'miss');
 
-  const missing = [];
-  for (let i=1;i<=7;i++) { const d = new Date(); d.setDate(d.getDate()-i); const ds = d.toISOString().slice(0,10); if (!monitorFiles[ds]) missing.push(ds); }
-  const pendingImprove = poeChecks.filter(p => p.improveStatus && p.improveStatus !== '已完成').length;
-  const resCounts = { done:0, pending:0, incomplete:0 };
-  reservations.forEach(r => resCounts[r.status] = (resCounts[r.status]||0)+1);
+  const pendingImprove = DB.poeChecks.filter(p => p.improveStatus && p.improveStatus !== '已完成').length;
+  const resPending = DB.poeReservation.filter(r => r.status === 'pending');
 
-  // ── 本週值班表 ──
-  const weekLabel = ['一','二','三','四','五','六','日'];
+  const dutyToday = DB.duty.filter(x => x.date === today);
+  const patrolDoneToday = s => DB.patrol.some(p => p.date === today && p.site === s);
+  const userName = (() => { try { return localStorage.getItem('cctv-current-user') || ''; } catch (e) { return ''; } })();
+  const hr = now.getHours(), hi = hr < 11 ? '早安' : hr < 18 ? '午安' : '晚安';
+
+  const kpi = (label, val, sub, tone, onclick) => `<button class="dash-kpi ${tone}" onclick="${onclick}">
+      <span class="dash-kpi-label">${label}</span><span class="dash-kpi-val">${val}</span><span class="dash-kpi-sub">${sub}</span></button>`;
+
+  const patrolPill = s => `<button class="dash-chip ${patrolDoneToday(s)?'ok':'bad'}" onclick="goPage('worklog')">${s}・${patrolDoneToday(s)?'今日已巡檢':'今日尚未巡檢'}</button>`;
+
+  // 本週值班
   const monday = thisWeekMonday();
-  const weekDates = weekDatesFrom(monday);
-  const weekRows = weekDates.map((ds, i) => {
+  const weekCells = weekDatesFrom(monday).map((ds, i) => {
     const recs = DB.duty.filter(x => x.date === ds);
-    const isToday = ds === today;
-    const content = recs.length
-      ? recs.map(r => { const [,color] = DUTY_TYPE_MAP[r.type]||DUTY_TYPE_MAP['正常值班']; return `<span style="color:${color};">●</span> ${esc(r.person)}${r.type!=='正常值班'?`（${r.type}）`:''}` ; }).join('　')
-      : `<span class="text-dim">未排班</span>`;
-    return `<div class="week-widget-row ${isToday?'today':''}">
-      <span class="week-widget-day mono">週${weekLabel[i]} ${ds.slice(5)}</span>
-      <span style="flex:1;">${content}</span>
-    </div>`;
+    const names = recs.map(r => { const [, color] = DUTY_TYPE_MAP[r.type] || DUTY_TYPE_MAP['正常值班']; return `<span class="dash-duty-name"><i style="background:${color}"></i>${esc(r.person)}</span>`; }).join('') || '<span class="text-dim" style="font-size:11.5px;">未排班</span>';
+    return `<div class="dash-duty-day ${ds===today?'today':''} ${i>=5?'wkend':''}"><div class="dash-duty-head">週${['一','二','三','四','五','六','日'][i]}<span>${tmrwMD(ds)}</span></div>${names}</div>`;
   }).join('');
 
-  // ── 本週巡檢統計（過去7天，兩端達成天數）──
-  function siteWeekRate(site) {
-    let count = 0;
-    for (let i=0;i<7;i++) { const d = new Date(); d.setDate(d.getDate()-i); const ds = d.toISOString().slice(0,10); if (patrol.some(p=>p.date===ds && p.site===site)) count++; }
-    return count;
-  }
-  const tcRate = siteWeekRate('台中端'), txRate = siteWeekRate('通霄端');
-  const barChart = `<div class="mini-bar-wrap">
-    <div class="mini-bar-row"><span class="mini-bar-label">台中端</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${tcRate/7*100}%;background:var(--accent);"></div></div><span class="mini-bar-val">${tcRate}/7 天</span></div>
-    <div class="mini-bar-row"><span class="mini-bar-label">通霄端</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${txRate/7*100}%;background:var(--accent);"></div></div><span class="mini-bar-val">${txRate}/7 天</span></div>
-  </div>`;
+  // 巡檢近 7 天（含今天）
+  const patrolRow = s => { let n = 0; const dots = []; for (let i = 6; i >= 0; i--) { const k = daysAgoISO(i); const ok = DB.patrol.some(p => p.date === k && p.site === s); if (ok) n++; dots.push(`<span class="dash-dot ${ok?'ok':''} ${i===0?'today':''}" title="${k}${ok?' 已巡檢':' 未巡檢'}"></span>`); } return `<div class="dash-patrol-row"><span>${s}</span><span class="dash-dots">${dots.join('')}</span><b>${n}/7</b></div>`; };
+
+  const upcoming = resPending.slice().sort((a, b) => (a.date||'').localeCompare(b.date||'')).slice(0, 4)
+    .map(r => `<div class="dash-mini-row"><span class="mono ${r.date<today?'warn-text':''}">${tmrwMD(r.date)}</span><span>${esc(r.note)||'（未填說明）'}</span></div>`).join('') || '<div class="text-dim" style="font-size:12.5px;">沒有待辦的預約</div>';
 
   return `
-  <h1 class="page-title">首頁儀表板</h1>
-  <div class="grid-2">${siteCard('台中端')}${siteCard('通霄端')}</div>
-  <div class="grid-2" style="margin-top:20px;">
-    <div class="viewfinder card"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-      <div class="card-head"><span>監看紀錄表 · 缺件提醒</span></div>
-      <p class="${missing.length?'warn-text':'text-dim'}">${missing.length ? '尚未上傳：'+missing.join('、') : '近 7 日紀錄完整'}</p>
+  <div class="dash-hero">
+    <div>
+      <h1 class="page-title" style="margin:0 0 4px;">${hi}${userName?'，'+esc(userName):''}</h1>
+      <div class="text-dim" style="font-size:13px;">${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}（${WD[now.getDay()]}）・今日值班：${dutyToday.length ? dutyToday.map(d => esc(d.person)).join('、') : '<span class="warn-text">未排班</span>'}</div>
     </div>
-    <div class="viewfinder card"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-      <div class="card-head"><span>POE抽查事項</span></div>
-      <p class="${pendingImprove>0?'warn-text':'text-dim'}" style="margin-bottom:8px;">${pendingImprove>0 ? `缺失待改善：${pendingImprove} 筆` : '缺失待改善：無'}</p>
-      <div class="light-row">
-        <span><span class="dot" style="background:var(--green)"></span>${resCounts.done||0} 預約已完成</span>
-        <span><span class="dot" style="background:var(--amber)"></span>${resCounts.pending||0} 預約待辦</span>
-        <span><span class="dot" style="background:var(--red)"></span>${resCounts.incomplete||0} 預約未完成</span>
-      </div>
+    <div class="dash-hero-chips">${patrolPill('台中端')}${patrolPill('通霄端')}</div>
+  </div>
+
+  <div class="dash-kpis">
+    ${kpi('未結案事項', openOf(), `台中 ${openOf('台中端')}・通霄 ${openOf('通霄端')}`, openOf() ? 'amber' : 'green', "setDashTab('both','open')")}
+    ${kpi('逾期未處理', overdue, overdue ? '預計日期已過、仍待完成' : '沒有逾期項目', overdue ? 'red' : 'green', "setDashTab('both','overdue')")}
+    ${kpi('近 7 天完成', weekDone, '依完成日期統計', 'green', "setDashTab('both','week')")}
+    ${kpi('監看紀錄缺件', monMiss.length, monMiss.length ? '缺：' + monMiss.map(m => tmrwMD(m.k)).join('、') : '近 7 日紀錄完整', monMiss.length ? 'red' : 'green', "goPage('monitor')")}
+    ${kpi('POE 待處理', pendingImprove + resPending.length, `缺失待改善 ${pendingImprove}・預約待辦 ${resPending.length}`, (pendingImprove + resPending.length) ? 'amber' : 'green', "goPage('poe')")}
+  </div>
+
+  <div class="section-head" style="margin-top:22px;"><h2 class="section-title">工作追蹤 <span class="text-dim" style="font-weight:400;font-size:12px;">（新 → 舊；點狀態可直接打勾、填日期與說明）</span></h2><button class="btn ghost small" onclick="goPage('worklog')">前往工作日誌 →</button></div>
+  <div class="tmrw-wrap" id="dashBoards">${dashBoard('台中端')}${dashBoard('通霄端')}</div>
+
+  <div class="dash-grid3">
+    <div class="card dash-card">
+      <div class="card-head"><span>📅 本週值班</span><button class="btn ghost small" onclick="goPage('duty')">排班管理</button></div>
+      <div class="dash-duty">${weekCells}</div>
     </div>
-  </div>
-  <div class="viewfinder card" style="margin-top:20px;"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-    <div class="card-head"><span>📅 本週值班表（監看CCTV）</span><button class="btn ghost" onclick="goPage('duty')">前往排班管理</button></div>
-    <div class="week-widget">${weekRows}</div>
-  </div>
-  <div class="viewfinder card" style="margin-top:20px;"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-    <div class="card-head"><span>📊 本週巡檢達成率（過去7天）</span></div>
-    ${barChart}
+    <div class="card dash-card">
+      <div class="card-head"><span>🗂 監看紀錄・近 7 日</span><button class="btn ghost small" onclick="goPage('monitor')">前往上傳</button></div>
+      <div class="dash-mon">${mon.map(m => `<button class="dash-mon-cell ${m.st}" onclick="dashOpenMonitor('${m.k}')" title="${m.k}"><span>${tmrwMD(m.k)}</span><small>週${m.wd}</small><b>${m.st==='ok'?'✓':m.st==='off'?'未出工':'缺'}</b></button>`).join('')}</div>
+      <div class="dash-legend"><span><i class="ok"></i>已上傳</span><span><i class="miss"></i>未上傳（點擊去上傳）</span><span><i class="off"></i>未出工</span></div>
+    </div>
+    <div class="card dash-card">
+      <div class="card-head"><span>🚶 巡檢・近 7 日</span><button class="btn ghost small" onclick="goPage('worklog')">新增巡檢</button></div>
+      ${patrolRow('台中端')}${patrolRow('通霄端')}
+      <div class="card-head" style="margin:14px 0 6px;"><span style="font-size:13px;">📌 POE 預約抽查（待辦）</span></div>
+      ${upcoming}
+    </div>
   </div>`;
 }
 
