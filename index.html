@@ -396,6 +396,28 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 .cam-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .cam-warn { font-size: 12px; color: #8A5A00; background: rgba(255,176,32,.12); border: 1px solid rgba(255,176,32,.45); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; line-height: 1.5; }
 .cam-empty { color: var(--text-dim); font-size: 12.5px; padding: 14px 4px; line-height: 1.7; }
+.rt-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 1000px) { .rt-stats { grid-template-columns: repeat(2, 1fr); } }
+.rt-stat { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.rt-stat-num { font-size: 28px; font-weight: 700; font-family: "SFMono-Regular", Consolas, monospace; line-height: 1.1; }
+.rt-stat-label { font-size: 12.5px; color: var(--text-dim); margin-top: 4px; }
+.rt-stat-sub { font-size: 11px; color: var(--text-dim); }
+.ver-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid; white-space: nowrap; }
+.ver-badge.v0, .ver-badge.v1 { color: #5E6680; background: #F0F2F7; border-color: #D5DAE6; }
+.ver-badge.v2 { color: #0B8F63; background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.45); }
+.ver-badge.v3, .ver-badge.v4 { color: #2F59D8; background: rgba(79,124,255,.1); border-color: rgba(79,124,255,.45); }
+.rt-count { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 11px; font-size: 12.5px; cursor: pointer; color: var(--text-dim); font-family: inherit; white-space: nowrap; }
+.rt-count.has { color: var(--accent); border-color: rgba(79,124,255,.45); background: rgba(79,124,255,.06); font-weight: 600; }
+.rt-count:hover { border-color: var(--accent); }
+.rt-row.open td { background: #F7F9FD; }
+.rt-panel { background: #F7F9FD; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 2px 0 8px; }
+.rt-panel-head { display: flex; align-items: center; gap: 10px; font-size: 13.5px; margin-bottom: 12px; flex-wrap: wrap; }
+.rt-timeline { display: flex; flex-direction: column; gap: 0; border-left: 2px solid #D5DAE6; margin-left: 6px; padding-left: 18px; }
+.rt-step { position: relative; padding: 6px 0; }
+.rt-step i { position: absolute; left: -25px; top: 11px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #A9B2C6; }
+.rt-step.last i { border-color: var(--green); background: var(--green); }
+.rt-step > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.rt-step-date { min-width: 86px; color: var(--text); font-weight: 600; }
 .inline-add { display: flex; flex-direction: column; gap: 8px; background: var(--bg-panel-2); padding: 12px; border-radius: 4px; margin-top: 8px; }
 
 .cal-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 14px; }
@@ -3411,126 +3433,138 @@ async function doClearMonitorMonthly(key) {
   render();
 }
 
-/* ============================= 路由器更換表 ============================= */
+/* ============================= 路由器更換表（v2：一眼看出最新版本＋更換次數） =============================
+   ・每台設備顯示「最新版本」：有更換紀錄就取最近一次的版本，沒有就看原本欄位
+   ・「更換次數」點一下展開，看歷次更換時間軸（日期、版本、原因）
+   ・「＋ 登記更換」一鍵登記：寫一筆更換紀錄，並自動把這台改成「已更換」、更新版本和日期
+================================================================================================= */
 function routerStatusPill(status) {
   const map = { '已更換':'pill-green', '未更換':'pill-red', '損壞待換':'pill-red', '已下單待貨':'pill-amber' };
-  return `<span class="pill ${map[status]||'pill-amber'}">${status}</span>`;
+  return `<span class="pill ${map[status]||'pill-amber'}">${esc(status)}</span>`;
 }
-
+function verNum(v) { const m = { '一':1,'二':2,'三':3,'四':4,'五':5,'六':6 }; const s = String(v||''); const d = s.match(/\d+/); if (d) return +d[0]; const c = s.match(/[一二三四五六]/); return c ? m[c[0]] : 0; }
+function verName(n) { return '第' + (['','一','二','三','四','五','六'][n] || n) + '版'; }
+function verBadge(v) { const n = verNum(v); return `<span class="ver-badge v${Math.min(n,4)}">${esc(v || '—')}</span>`; }
+// 一台設備的完整履歷（舊到新）：舊資料只有「更換後版本／更換日期」欄位的，也當成一筆顯示
+function routerHistory(r) {
+  const logs = DB.routerLog.filter(l => l.equipId === r.id).map(l => ({ date: cleanDate(l.date) || l.date || '', version: l.version, note: l.note, id: l.id }))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  if (!logs.length && r.next && r.status === '已更換') logs.push({ date: '', version: r.next, note: r.date || '', legacy: true });
+  return logs;
+}
+function routerLatest(r) {
+  const h = routerHistory(r), last = h[h.length - 1];
+  return { version: last ? last.version : (r.cur || '第一版'), date: last ? (last.date || (last.legacy ? r.date : '')) : '', count: h.length, history: h };
+}
 function renderRouter() {
   window.__routerFilterSite = window.__routerFilterSite || '全部';
   window.__routerFilterStatus = window.__routerFilterStatus || '全部';
-  const data = DB.router;
-
-  const total = data.length;
-  const done = data.filter(r => r.status === '已更換').length;
-  const pending = data.filter(r => r.status === '未更換').length;
-  const tc = data.filter(r => r.site === '台中端').length;
-  const tx = data.filter(r => r.site === '通霄端').length;
+  const data = DB.router.slice().sort((a, b) => String(a.site).localeCompare(String(b.site)) || String(a.code).localeCompare(String(b.code), undefined, { numeric: true }));
+  const info = new Map(data.map(r => [r.id, routerLatest(r)]));
+  const maxVer = Math.max(1, ...data.map(r => verNum(info.get(r.id).version)));
+  const total = data.length, done = data.filter(r => r.status === '已更換').length;
+  const waiting = data.filter(r => r.status === '損壞待換' || r.status === '已下單待貨').length;
+  const latestN = data.filter(r => verNum(info.get(r.id).version) >= maxVer).length;
+  const times = data.reduce((n, r) => n + info.get(r.id).count, 0);
   const pct = total ? Math.round(done / total * 100) : 0;
+  const card = (label, num, color, sub) => `<div class="rt-stat"><div class="rt-stat-num" style="color:${color}">${num}</div><div class="rt-stat-label">${label}</div>${sub ? `<div class="rt-stat-sub">${sub}</div>` : ''}</div>`;
 
-  const statCards = [
-    { label: '設備總數', num: total, color: 'var(--text)' },
-    { label: '已更換', num: done, color: 'var(--green)' },
-    { label: '未更換', num: pending, color: 'var(--red)' },
-    { label: '台中端', num: tc, color: 'var(--accent)' },
-    { label: '通霄端', num: tx, color: 'var(--accent)' },
-  ].map(s => `<div class="viewfinder card"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-    <div class="stat-num" style="color:${s.color}">${s.num}</div>
-    <div class="stat-label">${s.label}</div>
-  </div>`).join('');
-
-  const filtered = data.filter(r => (window.__routerFilterSite==='全部' || r.site===window.__routerFilterSite) && (window.__routerFilterStatus==='全部' || r.status===window.__routerFilterStatus));
+  const filtered = data.filter(r => (window.__routerFilterSite === '全部' || r.site === window.__routerFilterSite) && (window.__routerFilterStatus === '全部' || r.status === window.__routerFilterStatus));
   const rows = filtered.map((r, i) => {
-    const expanded = !!state.routerExpanded[r.id];
-    const mainRow = `<tr>
-      <td><button class="icon-btn" onclick="toggleRouterExpand('${r.id}')" title="展開／收合更換紀錄">${expanded?'▾':'▸'}</button></td>
-      <td class="mono text-dim">${i+1}</td>
+    const inf = info.get(r.id), expanded = !!state.routerExpanded[r.id];
+    const mainRow = `<tr class="rt-row ${expanded ? 'open' : ''}">
+      <td class="mono text-dim">${i + 1}</td>
       <td><span class="site-tag">${esc(r.site)}</span></td>
       <td>${esc(r.type)}</td>
-      <td class="mono">${esc(r.code)}</td>
-      <td>${esc(r.cur)}</td>
-      <td>${r.next ? esc(r.next) : '<span class="text-dim">—</span>'}</td>
-      <td class="text-dim">${esc(r.date)||'—'}</td>
+      <td class="mono" style="font-weight:600;">${esc(r.code)}</td>
+      <td>${verBadge(inf.version)}</td>
+      <td><button class="rt-count ${inf.count ? 'has' : ''}" onclick="toggleRouterExpand('${r.id}')" title="點開看歷次更換">${inf.count ? `${inf.count} 次` : '0 次'} <span>${expanded ? '▴' : '▾'}</span></button></td>
+      <td class="mono text-dim">${inf.date ? esc(inf.date.length === 10 ? tmrwMD(inf.date) : inf.date) : '—'}</td>
       <td>${routerStatusPill(r.status)}</td>
-      <td class="text-dim">${esc(r.note)||'—'}</td>
-      <td>
-        <button class="icon-btn" onclick="showRouterForm('${r.id}')">✎</button>
-        <button class="icon-btn danger" onclick="confirmDelRouter('${r.id}')">🗑</button>
+      <td class="text-dim" style="max-width:220px;">${esc(r.note) || '—'}</td>
+      <td style="white-space:nowrap;text-align:right;">
+        <button class="btn small primary" onclick="openRouterSwap('${r.id}')">＋ 登記更換</button>
+        <button class="icon-btn" title="編輯設備資料" onclick="showRouterForm('${r.id}')">✎</button>
+        <button class="icon-btn danger" title="刪除設備" onclick="confirmDelRouter('${r.id}')">🗑</button>
       </td>
     </tr>`;
     if (!expanded) return mainRow;
-    // 點開後顯示這台設備「歷次」更換紀錄（同一台可能換過不只一次版本，所以是列表，不是單一欄位）
-    const logs = DB.routerLog.filter(l => l.equipId === r.id).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
-    const logListHtml = logs.map(l => `<div class="router-log-entry">
-        <span class="mono">${esc(l.date)||'—'}</span>
-        <span class="pill" style="background:var(--accent)22;color:var(--accent);border:1px solid var(--accent)66;flex-shrink:0;">${esc(l.version)||'—'}</span>
-        <span class="text-dim" style="flex:1;min-width:0;">${esc(l.note)||''}</span>
-        <button class="icon-btn danger" onclick="delRouterLog('${l.id}','${r.id}')">🗑</button>
-      </div>`).join('') || `<p class="text-dim" style="font-size:13px;margin:0;">尚無更換紀錄，在下方新增第一筆。</p>`;
-    const expandRow = `<tr class="router-log-row"><td colspan="11">
-      <div class="router-log-panel">
-        <div class="router-log-head">📜 ${esc(r.code)} · 更換歷史紀錄（共 ${logs.length} 次）</div>
-        <div class="router-log-list">${logListHtml}</div>
-        <div class="router-log-add">
-          <input class="input" type="date" id="rl-date-${r.id}" value="${todayStr()}" style="width:150px;">
-          <input class="input" id="rl-version-${r.id}" list="router-version-list" placeholder="版本（例如：第三版）" style="width:170px;">
-          <input class="input" id="rl-note-${r.id}" placeholder="備註（選填）" style="flex:1;min-width:140px;">
-          <button class="btn primary" onclick="saveRouterLog('${r.id}')">＋ 新增紀錄</button>
-        </div>
-      </div>
-    </td></tr>`;
-    return mainRow + expandRow;
-  }).join('') || `<tr><td colspan="11" class="text-dim" style="text-align:center;padding:20px;">沒有符合篩選條件的設備</td></tr>`;
+    const steps = [`<div class="rt-step first"><i></i><div><b>${verBadge(r.cur && verNum(r.cur) < verNum(inf.history[0] && inf.history[0].version || 99) ? r.cur : '第一版')}</b><span class="text-dim">初始安裝</span></div></div>`]
+      .concat(inf.history.map((h, k) => `<div class="rt-step ${k === inf.history.length - 1 ? 'last' : ''}"><i></i><div>
+        <span class="mono rt-step-date">${h.date ? esc(h.date) : (h.legacy ? '舊資料' : '—')}</span>
+        <b>更換為 ${verBadge(h.version)}</b>
+        ${h.note ? `<span class="text-dim">${esc(h.note)}</span>` : ''}
+        ${h.id ? `<button class="icon-btn danger" title="刪除這筆紀錄" onclick="delRouterLog('${h.id}','${r.id}')">🗑</button>` : ''}
+      </div></div>`));
+    return mainRow + `<tr class="router-log-row"><td colspan="10"><div class="rt-panel">
+      <div class="rt-panel-head"><b>${esc(r.code)}</b> 更換履歷 · 共 ${inf.count} 次　<span class="text-dim">目前 ${verBadge(inf.version)}</span>
+        <button class="btn small primary" style="margin-left:auto;" onclick="openRouterSwap('${r.id}')">＋ 登記更換</button></div>
+      <div class="rt-timeline">${steps.join('')}</div>
+    </div></td></tr>`;
+  }).join('') || `<tr><td colspan="10" class="text-dim" style="text-align:center;padding:20px;">沒有符合篩選條件的設備</td></tr>`;
 
+  const chip = (k, v, cur) => `<button class="tmrw-chip ${cur === v ? 'active' : ''}" onclick="${k}='${v}';render()">${v}</button>`;
   return `
   <h1 class="page-title">📡 路由器更換表</h1>
-  <p class="text-dim" style="margin:-12px 0 20px;font-size:13px;line-height:1.6;">目前全數安裝第一版路由器，廠商將陸續提供第二版機台，設備損壞或廠商更換時請於下表登記狀態與日期。點選每列最左邊的箭頭可展開查看該設備「歷次」更換紀錄。</p>
-
-  <div class="grid-3">${statCards}</div>
-
+  <div class="rt-stats">
+    ${card('設備總數', total, 'var(--text)')}
+    ${card(`已是最新（${verName(maxVer)}）`, latestN, 'var(--green)', total ? `${Math.round(latestN / total * 100)}%` : '')}
+    ${card('尚未更換', total - done - waiting, 'var(--red)')}
+    ${card('損壞待換／待貨', waiting, 'var(--amber)')}
+    ${card('累計更換次數', times, 'var(--accent)')}
+  </div>
   <div class="progress-card">
     <div class="progress-head"><span>整體更換進度</span><span class="mono" style="color:var(--green)">${done} / ${total}（${pct}%）</span></div>
     <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
   </div>
-
-  <div class="section-head"><h2 class="section-title">設備清單</h2><button class="btn primary" onclick="showRouterForm()">＋ 新增設備</button></div>
-  <div class="filter-row">
-    <span class="text-dim mono" style="font-size:12px;">站點篩選：</span>
-    <select class="input" style="width:120px" onchange="window.__routerFilterSite=this.value;render()">
-      <option ${window.__routerFilterSite==='全部'?'selected':''}>全部</option>
-      <option ${window.__routerFilterSite==='台中端'?'selected':''}>台中端</option>
-      <option ${window.__routerFilterSite==='通霄端'?'selected':''}>通霄端</option>
-    </select>
-    <span class="text-dim mono" style="font-size:12px;margin-left:8px;">狀態篩選：</span>
-    <select class="input" style="width:120px" onchange="window.__routerFilterStatus=this.value;render()">
-      <option ${window.__routerFilterStatus==='全部'?'selected':''}>全部</option>
-      <option ${window.__routerFilterStatus==='未更換'?'selected':''}>未更換</option>
-      <option ${window.__routerFilterStatus==='已更換'?'selected':''}>已更換</option>
-      <option ${window.__routerFilterStatus==='損壞待換'?'selected':''}>損壞待換</option>
-      <option ${window.__routerFilterStatus==='已下單待貨'?'selected':''}>已下單待貨</option>
-    </select>
+  <div class="section-head"><h2 class="section-title">設備清單 <span class="text-dim" style="font-weight:400;font-size:12px;">（點「更換次數」看歷次紀錄；換新品按「＋ 登記更換」）</span></h2><button class="btn ghost" onclick="showRouterForm()">＋ 新增設備</button></div>
+  <div class="filter-row" style="gap:10px;">
+    <span class="tmrw-chips">${['全部','台中端','通霄端'].map(v => chip('window.__routerFilterSite', v, window.__routerFilterSite)).join('')}</span>
+    <span class="tmrw-chips">${['全部','未更換','已更換','損壞待換','已下單待貨'].map(v => chip('window.__routerFilterStatus', v, window.__routerFilterStatus)).join('')}</span>
   </div>
-  <datalist id="router-version-list"><option value="第一版"><option value="第二版"><option value="第三版"></datalist>
-  <div class="table-wrap"><table class="data-table">
-    <thead><tr><th></th><th>序號</th><th>站點</th><th>設備類型</th><th>設備編號</th><th>目前版本</th><th>更換後版本</th><th>更換日期</th><th>狀態</th><th>備註</th><th></th></tr></thead>
+  <div class="table-wrap"><table class="data-table rt-table">
+    <thead><tr><th>#</th><th>站點</th><th>設備類型</th><th>設備編號</th><th>最新版本</th><th>更換次數</th><th>最近更換</th><th>狀態</th><th>備註</th><th></th></tr></thead>
     <tbody>${rows}</tbody>
   </table></div>`;
 }
-function toggleRouterExpand(id) { state.routerExpanded[id] = !state.routerExpanded[id]; render(); }
-async function saveRouterLog(equipId) {
+function toggleRouterExpand(id) { state.routerExpanded[id] = !state.routerExpanded[id]; renderKeep(); }
+// 登記更換：一個小視窗，填日期、新版本、原因
+const SWAP_REASONS = ['廠商換新品', '設備損壞', '版本升級', '其他'];
+function openRouterSwap(id) {
+  const r = DB.router.find(x => x.id === id); if (!r) return;
+  const inf = routerLatest(r), nextV = verName(verNum(inf.version) + 1);
+  window.__swapReason = '廠商換新品';
+  openModal(`登記更換 · ${esc(r.code)}`, `<div class="form-grid">
+    <div class="text-dim" style="font-size:13px;">${esc(r.site)}・${esc(r.type)}　目前 ${verBadge(inf.version)}　已更換 ${inf.count} 次</div>
+    <div style="display:flex;gap:10px;">
+      <label class="field" style="flex:1"><span class="field-label">更換日期</span><input class="input" type="date" id="sw-date" value="${todayStr()}"></label>
+      <label class="field" style="flex:1"><span class="field-label">換成版本</span><input class="input" id="sw-ver" list="sw-ver-list" value="${nextV}"><datalist id="sw-ver-list">${[1,2,3,4].map(n => `<option value="${verName(n)}">`).join('')}</datalist></label>
+    </div>
+    <div class="field"><span class="field-label">原因</span><div class="rp-types" id="sw-reasons">${SWAP_REASONS.map(t => `<button type="button" class="qp-chip ${t==='廠商換新品'?'on':''}" onclick="window.__swapReason='${t}';document.querySelectorAll('#sw-reasons .qp-chip').forEach(b=>b.classList.toggle('on',b.textContent==='${t}'))">${t}</button>`).join('')}</div></div>
+    <label class="field"><span class="field-label">備註（選填）</span><input class="input" id="sw-note" placeholder="例如：更換 4G router、SIM 卡一併更換"></label>
+    <div class="row-end"><button class="btn primary" id="sw-save" onclick="saveRouterSwap('${id}', this)">登記更換</button></div>
+  </div>`);
+}
+async function saveRouterSwap(id, btn) {
+  const r = DB.router.find(x => x.id === id); if (!r) return;
+  const date = document.getElementById('sw-date').value || todayStr(), version = document.getElementById('sw-ver').value.trim();
+  const note = [window.__swapReason, document.getElementById('sw-note').value.trim()].filter(Boolean).join('：');
+  if (!version) { alert('請填寫換成的版本'); return; }
+  btn.disabled = true; btn.textContent = '儲存中…';
+  try {
+    await saveRec('routerLog', { equipId: id, date, version, note }, { noRender: true });
+    await saveRec('router', Object.assign({}, r, { next: version, date, status: '已更換' }), { noRender: true });
+  } catch (err) { alert('儲存失敗：' + err); btn.disabled = false; btn.textContent = '登記更換'; return; }
+  state.routerExpanded[id] = true;
+  closeModal(); renderKeep(); showToast(`✓ ${r.code} 已登記更換為 ${version}`, { tone: 'ok' });
+}
+async function saveRouterLog(equipId) {   // 舊版展開列的新增（保留相容）
   const date = document.getElementById(`rl-date-${equipId}`).value;
   const version = document.getElementById(`rl-version-${equipId}`).value.trim();
   const note = document.getElementById(`rl-note-${equipId}`).value.trim();
   if (!version) { alert('請填寫版本'); return; }
-  try {
-    await saveRec('routerLog', { equipId, date, version, note });
-  } catch (err) {
-    alert('儲存失敗：' + err + '\n（若是第一次使用，請確認 Google 試算表已新增「路由器更換紀錄」分頁）');
-    return;
-  }
-  state.routerExpanded[equipId] = true;
-  render();
+  try { await saveRec('routerLog', { equipId, date, version, note }); } catch (err) { alert('儲存失敗：' + err); return; }
+  state.routerExpanded[equipId] = true; render();
 }
 function delRouterLog(id, equipId) {
   state.routerExpanded[equipId] = true;
