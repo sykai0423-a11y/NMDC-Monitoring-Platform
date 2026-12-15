@@ -360,6 +360,11 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 @media (max-width: 700px) { .rc-add .input { width: 100% !important; flex: 1 1 100%; } .tmrw-legend { display: none; } }
 .embed-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .embed-frame { width: 100%; height: calc(100vh - 230px); min-height: 520px; border: 1px solid var(--line); border-radius: 10px; background: #fff; display: block; }
+.embed-launch { max-width: 640px; padding: 24px; border-radius: 12px; }
+.embed-launch-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.embed-launch p { font-size: 13px; line-height: 1.7; margin: 0 0 14px; }
+.embed-launch-btn { justify-content: center; width: 100%; padding: 14px; font-size: 16px; border-radius: 10px; text-decoration: none; color: #fff !important; }
+.embed-launch .embed-launch-note { font-size: 12px; margin: 14px 0 0; }
 .embed-setup { max-width: 640px; padding: 22px; border-radius: 12px; }
 .map3d-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; }
 .map3d-layout.panel-off { grid-template-columns: minmax(0, 1fr); } .map3d-layout.panel-off .cam-panel { display: none; }
@@ -2083,7 +2088,8 @@ function renderDashboard() {
   <div class="dash-grid3">
     <div class="card dash-card">
       <div class="card-head"><span>📅 本週值班</span><button class="btn ghost small" onclick="goPage('duty')">開啟排班表</button></div>
-      ${dutyWeekUrl() ? `<iframe class="dash-week-frame" src="${esc(dutyWeekUrl())}" title="本週值班"></iframe>`
+      ${dutyWeekUrl() && embedBlocked() ? `<a class="btn ghost" style="justify-content:center;width:100%;" href="${esc(dutyAppUrl())}" target="_blank" rel="noopener">📅 開啟 CCTV 排班表查看本週值班 ↗</a><p class="text-dim" style="font-size:11.5px;margin:6px 0 0;">這個瀏覽器無法在首頁內顯示排班表（需要 Google 登入）。</p>`
+        : dutyWeekUrl() ? `<iframe class="dash-week-frame" src="${esc(dutyWeekUrl())}" title="本週值班"></iframe>`
         : `<div class="text-dim" style="font-size:12.5px;line-height:1.7;">還沒設定排班表網址。<button class="btn ghost small" style="margin-top:6px;" onclick="goPage('duty')">前往設定</button></div>`}
     </div>
     <div class="card dash-card">
@@ -2910,10 +2916,34 @@ async function submitReport(btn) {
    這裡直接把它嵌進來，資料不搬家、功能完全一樣；網址存在共用設定，大家只要設定一次。
 ================================================================================================= */
 function dutyAppUrl() { return String(getSetting('duty_app_url', '') || '').trim(); }
+/* ── 內嵌 Google Apps Script 網頁的限制 ──
+   排班表、3D 配置圖都需要「用 Google 帳號登入」才看得到。iPhone／iPad 的所有瀏覽器、Mac Safari、Firefox
+   會擋掉「別的網站裡面」的 Google 登入（防跨網站追蹤），框框裡就會出現「401 發生錯誤」。
+   這些瀏覽器改成顯示「開啟」按鈕，在新分頁直接用 Google 登入，就能正常使用。可手動切換。 */
+function embedBlocked() {
+  try { const m = localStorage.getItem('cctv-embed-mode'); if (m === 'frame') return false; if (m === 'link') return true; } catch (e) {}
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const safari = /Safari\//.test(ua) && !/Chrome|Chromium|Edg|CriOS|FxiOS|OPR/.test(ua);
+  const firefox = /Firefox|FxiOS/.test(ua);
+  return ios || safari || firefox;
+}
+function setEmbedMode(m) { try { localStorage.setItem('cctv-embed-mode', m); } catch (e) {} render(); }
+function embedLaunch(title, url, desc) {
+  return `<div class="card embed-launch">
+    <div class="embed-launch-title">${title}</div>
+    <p class="text-dim">${desc}</p>
+    <a class="btn primary embed-launch-btn" href="${esc(url)}" target="_blank" rel="noopener">開啟${title} ↗</a>
+    <p class="text-dim embed-launch-note">這個瀏覽器（iPhone／iPad、Safari、Firefox）會擋掉嵌在網頁裡的 Google 登入，所以改在新分頁開啟。第一次請用公司 Google 帳號登入，之後就不用再登入。
+      <a href="javascript:void(0)" onclick="setEmbedMode('frame')">仍要嵌在頁面內顯示</a></p>
+  </div>`;
+}
+const EMBED_401_TIP = `<a href="javascript:void(0)" onclick="setEmbedMode('link')">框框顯示「401 發生錯誤」或要登入？改用開新分頁模式</a>`;
 function dutyWeekUrl() { const u = dutyAppUrl(); return u ? u + (u.includes('?') ? '&' : '?') + 'view=week' : ''; }
 function renderDuty() {
   const url = dutyAppUrl();
-  const body = url ? `
+  const body = url && embedBlocked() ? embedLaunch('CCTV 排班表', url, '排班、勞基法檢查、修改紀錄、匯出 Excel 都在排班表裡操作。') + `<div style="margin-top:8px;"><button class="btn ghost small" onclick="setEmbedUrl('duty_app_url','CCTV 排班表網頁版網址')">⚙ 網址設定</button></div>`
+  : url ? `
     <div class="embed-bar">
       <span class="text-dim" style="font-size:12px;">資料存在「CCTV 排班表」試算表；需用公司 Google 帳號登入才能編輯。</span>
       <span style="flex:1"></span>
@@ -2922,7 +2952,7 @@ function renderDuty() {
       <button class="btn ghost small" onclick="setEmbedUrl('duty_app_url','CCTV 排班表網頁版網址')">⚙ 網址設定</button>
     </div>
     <iframe id="dutyFrame" class="embed-frame" src="${esc(url)}" allow="clipboard-write"></iframe>
-    <p class="text-dim" style="font-size:12px;margin-top:8px;">如果框內顯示「拒絕連線」或要求登入：通常是瀏覽器同時登入多個 Google 帳號，請按「開新分頁」使用。</p>`
+    <p class="text-dim" style="font-size:12px;margin-top:8px;">如果框內顯示「拒絕連線」或要求登入：通常是瀏覽器同時登入多個 Google 帳號，請按「開新分頁」使用。　${EMBED_401_TIP}</p>`
   : `<div class="card embed-setup">
       <div style="font-size:15px;font-weight:700;margin-bottom:6px;">把「CCTV 排班表」網頁版放進來</div>
       <ol class="text-dim" style="font-size:13px;line-height:1.9;margin:0 0 12px;padding-left:20px;">
@@ -3076,11 +3106,14 @@ function saveCameraList() {
 }
 function renderMap3d() {
   const url = String(getSetting('map3d_url', '') || '').trim();
-  const left = url
+  const left = url && embedBlocked()
+    ? embedLaunch('3D 配置圖', url, '在 3D 圖上查看攝影機位置、報修、保養、零件更換與每日檢點。平台這邊的工作日誌、通報紀錄可在右邊（手機在下方）面板查詢。') + `<div style="margin-top:8px;"><button class="btn ghost small" onclick="setEmbedUrl('map3d_url','3D 配置圖網址')">⚙ 網址設定</button></div>`
+    : url
     ? `<div class="embed-bar"><span class="text-dim" style="font-size:12px;">3D 圖上的設備卡＝報修、保養、零件、檢點；右邊面板＝平台的工作日誌、通報、巡檢、路由器紀錄。兩邊點攝影機會互相連動。</span><span style="flex:1"></span>
         <a class="btn ghost small" href="${esc(url)}" target="_blank" rel="noopener">↗ 開新分頁</a>
         <button class="btn ghost small" onclick="setEmbedUrl('map3d_url','3D 配置圖網址')">⚙ 網址設定</button></div>
-       <iframe class="embed-frame map3d-frame" src="${esc(url)}" allow="fullscreen"></iframe>`
+       <iframe class="embed-frame map3d-frame" src="${esc(url)}" allow="fullscreen"></iframe>
+       <p class="text-dim" style="font-size:12px;margin-top:6px;">${EMBED_401_TIP}</p>`
     : `<div class="card embed-setup" style="height:100%;">
         <div style="font-size:15px;font-weight:700;margin-bottom:6px;">放入「NMDC 工區 3D 配置圖」</div>
         <p class="text-dim" style="font-size:13px;line-height:1.8;margin:0 0 12px;">貼上 3D 配置圖 Apps Script 網頁的網址（部署 → 管理部署作業 → 網頁應用程式網址，結尾 /exec）。<br>還沒有網址的話，右邊的攝影機履歷已經可以先用。</p>
