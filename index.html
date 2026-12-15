@@ -4539,7 +4539,7 @@ function layout() {
   const t = topbar.offsetHeight + 'px'; stage.style.top = t; doors.style.top = t;
   if (S.built) { const w = stage.clientWidth, h = stage.clientHeight; if (w && h) { cam.aspect = w / h; cam.updateProjectionMatrix(); ren.setSize(w, h); } }
 }
-new ResizeObserver(layout).observe(mainEl);
+{ const ro = new ResizeObserver(layout); ro.observe(mainEl); ro.observe(topbar); }   // 上方選單顯示／隱藏時，樓層畫面跟著調整高度
 
 function updateCtl() {
   $('fm-b-mode').classList.toggle('on', S.on);
@@ -5232,81 +5232,77 @@ window.FloorMode = { setMode, state: S, floors, get camera() { return cam; }, ge
 })();
 </script>
 
-<!-- ============================= 左側選單：隱藏式 =============================
-  ▸ 左上角 ☰ 按鈕：切換「隱藏／固定顯示」，會記住上次的設定（預設隱藏）
-  ▸ 隱藏時：滑鼠移到畫面最左邊，選單會自動滑出；滑鼠離開或點選頁面後自動收起
+<!-- ============================= 上方選單（固定顯示，可隱藏） =============================
+  ▸ 選單放在最上方標題列的第二排，往下捲動時整條標題列固定在畫面上方
+  ▸ 左上角「☰ 隱藏選單／顯示選單」可以收起選單，會記住這台裝置的設定
+  ▸ 手機／窄螢幕：選單變成一排，可左右滑動
   ▸ 原版模式、樓層模式都適用
-================================================================================== -->
-<style id="sb-style">
-.sb-title-wrap { display: flex; align-items: center; gap: 10px; }
-#sb-toggle { font-size: 18px; line-height: 1; padding: 4px 8px; }
-body.sb-hidden .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; transform: translateX(-100%); transition: transform .22s ease, box-shadow .22s; overflow-y: auto; }
-body.sb-hidden.sb-peek .sidebar { transform: none; box-shadow: 6px 0 24px rgba(30,34,53,.16); }
-#sb-edge { position: fixed; left: 0; top: 0; bottom: 0; width: 12px; z-index: 59; display: none; }
-body.sb-hidden #sb-edge { display: block; }
-#sb-pin { margin: -12px 6px 0; font-size: 12px; }
-body:not(.sb-hidden) #sb-pin { display: none; }
-/* ---- 手機／窄螢幕：選單改為完整文字的滑出抽屜 ---- */
+====================================================================================== -->
+<style id="tn-style">
+body.tn .sidebar { display: none; }
+body.tn .topbar { position: sticky; top: 0; z-index: 50; flex-wrap: wrap; row-gap: 10px; padding: 12px 24px 0; box-shadow: 0 1px 0 var(--line); }
+body.tn.tn-hidden .topbar { padding-bottom: 12px; }
+.tn-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tn-left .brand { padding: 0; gap: 8px; }
+.tn-left .brand-title { font-size: 14px; white-space: nowrap; }
+.tn-left .brand-sub { font-size: 9.5px; }
+.tn-sep { width: 1px; height: 22px; background: var(--line); flex-shrink: 0; }
+#tn-toggle { font-size: 12.5px; padding: 5px 10px; white-space: nowrap; }
+#topNav { order: 9; flex: 1 1 100%; margin: 0 -24px; padding: 8px 24px 10px; border-top: 1px solid var(--line); background: var(--bg-panel); }
+body.tn-hidden #topNav { display: none; }
+#topNav .nav-list { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+#topNav .nav-item { width: auto; padding: 6px 13px; font-size: 13.5px; white-space: nowrap; border-radius: 999px; gap: 6px; }
+#topNav .nav-item.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+#topNav .nav-item.active .fm-code { background: rgba(255,255,255,.25); color: #fff; }
+#topNav .fm-nav-sep { align-self: center; padding: 0 4px 0 10px; }
+#topNav .fm-ndot { margin-left: 2px; }
 @media (max-width: 900px) {
-  .sidebar { width: 250px; max-width: 82vw; }
-  .brand-title, .brand-sub { display: block; }
-  .nav-item span { display: inline; }
-  .nav-item .fm-ndot { display: inline-block; }
-  #sb-pin, body.sb-hidden #sb-edge { display: none !important; }
-  .topbar { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
-  .topbar > div:last-child { flex-wrap: wrap; gap: 8px !important; }
+  body.tn .topbar { padding: 10px 14px 0; }
+  body.tn.tn-hidden .topbar { padding-bottom: 10px; }
+  .tn-left .brand-sub, .tn-left .tn-sep, #topbarTitle { display: none; }
+  .topbar > div:nth-child(2) { flex-wrap: wrap; gap: 8px !important; }
+  #topNav { margin: 0 -14px; padding: 6px 14px 8px; }
+  #topNav .nav-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #topNav .nav-list::-webkit-scrollbar { display: none; }
   .content { padding: 16px 14px; }
 }
 </style>
 <script>
 (function () {
-  const KEY = 'cctv-sidebar-hidden';
+  const KEY = 'cctv-topnav-hidden';
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const set = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
-  const sidebar = document.querySelector('.sidebar'), title = document.getElementById('topbarTitle');
+  const topbar = document.querySelector('.topbar'), title = document.getElementById('topbarTitle');
+  const brand = document.querySelector('.sidebar .brand'), navList = document.getElementById('navList');
+  document.body.classList.add('tn');
 
-  // 左上角 ☰ 按鈕（放在頁面標題左邊）
-  const wrap = document.createElement('div'); wrap.className = 'sb-title-wrap';
-  title.parentNode.insertBefore(wrap, title);
-  const btn = document.createElement('button'); btn.id = 'sb-toggle'; btn.className = 'icon-btn';
-  btn.textContent = '☰'; wrap.appendChild(btn); wrap.appendChild(title);
+  // 左邊：☰ 按鈕＋平台名稱＋目前頁面
+  const left = document.createElement('div'); left.className = 'tn-left';
+  title.parentNode.insertBefore(left, title);
+  const btn = document.createElement('button'); btn.id = 'tn-toggle'; btn.className = 'btn small ghost';
+  const sep = document.createElement('span'); sep.className = 'tn-sep';
+  left.append(btn, brand, sep, title);
 
-  // 滑出時，選單上方的「固定顯示」按鈕
-  const pin = document.createElement('button'); pin.id = 'sb-pin'; pin.className = 'btn small ghost'; pin.textContent = '📌 固定顯示選單';
-  sidebar.insertBefore(pin, sidebar.children[1] || null);
+  // 第二排：選單
+  const nav = document.createElement('div'); nav.id = 'topNav'; nav.appendChild(navList); topbar.appendChild(nav);
 
-  // 左邊緣感應區
-  const edge = document.createElement('div'); edge.id = 'sb-edge'; document.body.appendChild(edge);
-
-  let timer = null;
-  const peek = on => { clearTimeout(timer); document.body.classList.toggle('sb-peek', on); };
   function apply(hidden) {
-    document.body.classList.toggle('sb-hidden', hidden); peek(false); set(hidden ? '1' : '0');
-    btn.title = hidden ? '顯示選單（或把滑鼠移到畫面最左邊）' : '隱藏選單';
+    document.body.classList.toggle('tn-hidden', hidden); set(hidden ? '1' : '0');
+    btn.textContent = hidden ? '☰ 顯示選單' : '☰ 隱藏選單';
+    btn.title = hidden ? '把選單顯示在上方' : '收起選單，畫面更大';
   }
-  btn.onclick = () => {
-    const hidden = document.body.classList.contains('sb-hidden');
-    if (hidden && !document.body.classList.contains('sb-peek')) peek(true);   // 隱藏中：先滑出
-    else if (hidden) peek(false);
-    else apply(true);
-  };
-  pin.onclick = () => apply(false);
-  edge.addEventListener('mouseenter', () => peek(true));
-  sidebar.addEventListener('mouseenter', () => clearTimeout(timer));
-  sidebar.addEventListener('mouseleave', () => { if (document.body.classList.contains('sb-hidden')) timer = setTimeout(() => peek(false), 350); });
-  // 點了選單中的頁面後自動收起
-  sidebar.addEventListener('click', e => { if (e.target.closest('.nav-item') && document.body.classList.contains('sb-hidden')) setTimeout(() => peek(false), 150); });
+  btn.onclick = () => apply(!document.body.classList.contains('tn-hidden'));
+  apply(get() === '1');   // 預設：固定顯示
 
-  document.addEventListener('click', e => { if (document.body.classList.contains('sb-peek') && !sidebar.contains(e.target) && !btn.contains(e.target)) peek(false); });
-
-  // 手機／窄螢幕：一律使用滑出式選單（不佔畫面），不影響電腦版記住的設定
-  const mq = window.matchMedia('(max-width: 900px)');
-  const initFor = () => {
-    if (mq.matches) { document.body.classList.add('sb-hidden'); peek(false); btn.title = '顯示選單'; }
-    else apply(get() !== '0');   // 預設隱藏
+  // 手機：換頁後把目前的選項捲到看得見的位置
+  const origRenderNav = window.renderNav;
+  window.renderNav = function () {
+    origRenderNav.apply(this, arguments);
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      const a = navList.querySelector('.nav-item.active');
+      if (a) navList.scrollLeft = Math.max(0, a.offsetLeft - navList.clientWidth / 2 + a.offsetWidth / 2);
+    }
   };
-  if (mq.addEventListener) mq.addEventListener('change', initFor); else if (mq.addListener) mq.addListener(initFor);
-  initFor();
 })();
 </script>
 
