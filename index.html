@@ -518,6 +518,29 @@ textarea.input { min-height: 70px; resize: vertical; font-family: inherit; }
 .link { color: var(--accent); text-decoration: underline; font-size: 13px; cursor: pointer; }
 .cat-block { margin-top: 8px; }
 .empty-hint { color: var(--text-dim); }
+.lk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.lk-card { display: flex; align-items: center; gap: 12px; padding: 14px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-panel, #fff); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; position: relative; }
+.lk-card:hover, .lk-card:focus-visible { border-color: var(--accent); box-shadow: 0 4px 14px rgba(30,60,120,.10); transform: translateY(-1px); outline: none; }
+.lk-ico { width: 40px; height: 40px; border-radius: 10px; background: #eef3fb; display: grid; place-items: center; font-size: 20px; flex: none; }
+.lk-body { min-width: 0; flex: 1; }
+.lk-name { font-weight: 700; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.lk-meta { font-size: 11.5px; color: var(--text-dim, #6b7785); margin-top: 3px; }
+.lk-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+.lk-card:hover .lk-acts, .lk-card:focus-within .lk-acts { opacity: 1; }
+@media (hover: none) { .lk-acts { opacity: 1; } }
+.lv-wrap { display: flex; flex-direction: column; gap: 8px; }
+.lv-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lv-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; min-width: 0; }
+.lv-tab { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; white-space: nowrap; color: inherit; }
+.lv-tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.lv-top > .btn, .lv-sub .btn { flex: none; white-space: nowrap; }
+@media (max-width: 700px) { .lv-sub .btn { padding: 4px 9px; font-size: 12px; } .lv-sub > b { width: 100%; } .lk-grid { grid-template-columns: 1fr; } }
+.lv-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.lv-hint { font-size: 11.5px; }
+.lv-frames { position: relative; }
+.lv-frame { width: 100%; height: calc(100vh - 215px); min-height: 520px; border: 1px solid var(--line); border-radius: 12px; background: #fff; display: block; }
+.lv-frame[hidden] { display: none; }
+@media (max-width: 700px) { .lv-hint { display: none; } .lv-frame { height: calc(100vh - 200px); min-height: 420px; } }
 .links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .link-card { position: relative; border: 1px solid var(--line); border-radius: 4px; background: var(--bg-panel); display: flex; flex-direction: column; }
 .link-card-name { font-weight: 600; font-size: 13px; text-align: center; padding: 10px 34px 10px 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
@@ -1968,6 +1991,7 @@ function render() {
   const page = state.page;
   if (page === 'map3d' && renderInPlace(c, renderMap3d(), '.map3d-frame', ['camPanel'])) return;
   if (page === 'duty' && dutyApiUrl() && renderInPlace(c, renderDuty(), '#dutyFrame', [])) return;
+  if (page === 'links' && state.linkView && document.getElementById('lvFrames') && renderInPlace(c, renderLinks(), '#lvFrames', ['lvBar'])) { mountLinkFrames(); return; }
   if (page === 'dashboard' && renderInPlace(c, renderDashboard(), '#dashWeek', ['dashWeek', 'dashHero', 'dashKpis', 'dashBoards', 'dashMon', 'dashPatrol'])) return;
   c.dataset.page = page;
   if (state.page === 'dashboard') c.innerHTML = renderDashboard();
@@ -4398,38 +4422,107 @@ function renderAirStation(title, url) {
   <iframe src="${esc(url)}" class="ppe-frame"></iframe>`;
 }
 
-/* ============================= 附屬網址 ============================= */
+/* ============================= 附屬網址（在平台內開啟） =============================
+   點卡片 → 在平台內開啟那個系統（上方可切換其他系統，開過的不會重新載入）。
+   個別網址可設定「開新分頁」（例如需要 Google 登入、或不允許被放進平台的網站）。
+   設定存在 settings 的 link_open：{ 項目ID: 'tab' }，不需要改試算表欄位。 */
 function normalizeLinkUrl(u) {
   u = (u||'').trim();
   if (!u) return '';
   if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
   return u;
 }
+function linkOpenMode(id) { const m = getSetting('link_open', {}) || {}; return m[id] === 'tab' ? 'tab' : 'in'; }
+function linkHost(u) { try { const h = new URL(u).hostname.replace(/^www\./, ''); return /script\.google/.test(h) ? 'Google 網頁' : h; } catch (e) { return ''; } }
+function linkIcon(name) {
+  const n = String(name || '');
+  return /排班/.test(n) ? '📅' : /3D|配置/.test(n) ? '🗺' : /路燈/.test(n) ? '💡' : /車|車輛|車牌/.test(n) ? '🚗'
+    : /PPE|防護|Coverall|領用/.test(n) ? '🦺' : /加班|移工/.test(n) ? '🕒' : /後台|管理/.test(n) ? '🛠' : '🔗';
+}
+function openLink(id) {
+  const it = DB.links.find(r => r.id === id); if (!it) return;
+  if (linkOpenMode(id) === 'tab') { window.open(it.url, '_blank', 'noopener'); return; }
+  state.linkView = id;
+  if (state.page !== 'links') goPage('links'); else render();
+}
+function closeLinkView() { state.linkView = null; render(); }
+function setLinkMode(id, mode) {
+  const m = Object.assign({}, getSetting('link_open', {}) || {});
+  if (mode === 'tab') m[id] = 'tab'; else delete m[id];
+  saveSetting('link_open', m);
+  if (mode === 'tab' && state.linkView === id) {
+    const it = DB.links.find(r => r.id === id);
+    state.linkView = null; render();
+    if (it) window.open(it.url, '_blank', 'noopener');
+    showToast('已改成「開新分頁」，之後點這個網址會直接開新分頁', { tone: 'ok' });
+  } else render();
+}
+function reloadLinkFrame(id) { const f = document.querySelector(`#lvFrames iframe[data-id="${id}"]`); if (f) f.src = f.src; }
+// 把目前要看的系統顯示出來（開過的 iframe 留著，切回來不用重新載入）
+function mountLinkFrames() {
+  const box = document.getElementById('lvFrames'); if (!box) return;
+  const id = state.linkView, it = DB.links.find(r => r.id === id);
+  box.querySelectorAll('iframe').forEach(f => { f.hidden = f.dataset.id !== id; });
+  if (it && !box.querySelector(`iframe[data-id="${id}"]`)) {
+    const f = document.createElement('iframe');
+    f.className = 'lv-frame'; f.dataset.id = id; f.title = it.name; f.src = it.url;
+    f.setAttribute('allow', 'clipboard-write; geolocation; camera; fullscreen');
+    box.appendChild(f);
+  }
+}
+function linkViewBar() {
+  const id = state.linkView, it = DB.links.find(r => r.id === id) || {};
+  const tabs = DB.links.filter(r => linkOpenMode(r.id) === 'in').map(r =>
+    `<button class="lv-tab ${r.id === id ? 'on' : ''}" onclick="openLink('${r.id}')">${linkIcon(r.name)} ${esc(r.name)}</button>`).join('');
+  return `<div class="lv-top">
+      <button class="btn ghost small" onclick="closeLinkView()">← 全部網址</button>
+      <div class="lv-tabs">${tabs}</div>
+    </div>
+    <div class="lv-sub">
+      <b>${linkIcon(it.name)} ${esc(it.name || '')}</b>
+      <span class="text-dim lv-hint">畫面空白或要求登入？改用開新分頁 →</span>
+      <span style="flex:1"></span>
+      <button class="btn ghost small" onclick="reloadLinkFrame('${id}')">↻ 重新載入</button>
+      <a class="btn ghost small" href="${esc(it.url || '#')}" target="_blank" rel="noopener">↗ 開新分頁</a>
+      <button class="btn ghost small" title="之後點這個網址都直接開新分頁" onclick="setLinkMode('${id}','tab')">一律開新分頁</button>
+    </div>`;
+}
 function renderLinks() {
   const items = DB.links;
-  const cards = items.map(it => `<div class="link-card">
-      <div class="link-card-actions">
+  if (state.linkView && items.some(r => r.id === state.linkView)) {
+    setTimeout(mountLinkFrames, 0);
+    return `<div class="lv-wrap"><div id="lvBar">${linkViewBar()}</div><div id="lvFrames" class="lv-frames"></div></div>`;
+  }
+  state.linkView = null;
+  const cards = items.map(it => {
+    const tab = linkOpenMode(it.id) === 'tab';
+    return `<div class="lk-card" role="button" tabindex="0" onclick="openLink('${it.id}')" onkeydown="if(event.key==='Enter')openLink('${it.id}')">
+      <div class="lk-ico">${linkIcon(it.name)}</div>
+      <div class="lk-body"><div class="lk-name">${esc(it.name)}</div>
+        <div class="lk-meta">${tab ? '↗ 開新分頁' : '在平台內開啟'} · ${esc(linkHost(it.url))}</div></div>
+      <div class="lk-acts" onclick="event.stopPropagation()">
         <button class="icon-btn" title="編輯" onclick="showLinkForm('${it.id}')">✎</button>
         <button class="icon-btn danger" title="刪除" onclick="confirmDelLink('${it.id}','${esc(it.name).replace(/'/g,"\\'")}')">🗑</button>
       </div>
-      <div class="link-card-name">${esc(it.name)}</div>
-      <div class="link-card-url-wrap"><a class="link-card-url" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.url)}</a></div>
-    </div>`).join('') || `<p class="empty-hint" style="grid-column:1/-1;text-align:center;padding:30px 0;">尚未新增任何網址，點右上角「＋ 新增網址」開始新增</p>`;
-
+    </div>`;
+  }).join('') || `<p class="empty-hint" style="grid-column:1/-1;text-align:center;padding:30px 0;">尚未新增任何網址，點右上角「＋ 新增網址」開始新增</p>`;
   return `
-  <h1 class="page-title">🔗 附屬網址</h1>
-  <p class="text-dim" style="margin-bottom:12px;">常用外部連結（如申請表單、協力廠商系統等），可自行新增、編輯、移除。</p>
-  <div class="section-head"><h2 class="section-title">網址清單</h2><button class="btn primary" onclick="showLinkForm()">＋ 新增網址</button></div>
-  <div class="links-grid">${cards}</div>`;
+  <div class="section-head" style="margin-top:0;"><h1 class="page-title" style="margin:0;">🔗 附屬網址</h1><button class="btn primary" onclick="showLinkForm()">＋ 新增網址</button></div>
+  <p class="text-dim" style="margin:6px 0 14px;font-size:13px;">點一下就在平台內開啟，不用另外開視窗；開過的系統切換時不會重新載入。</p>
+  <div class="lk-grid">${cards}</div>`;
 }
 function showLinkForm(id) {
   const item = id ? DB.links.find(r => r.id === id) : null;
+  const mode = item ? linkOpenMode(item.id) : 'in';
   openModal(item ? `編輯網址 · ${esc(item.name)}` : '新增網址', `
     <div class="form-grid">
       <input type="hidden" id="lk-id" value="${item?item.id:''}">
       <input type="hidden" id="lk-created" value="${item?esc(item.createdAt):''}">
       <label class="field"><span class="field-label mono">名稱</span><input class="input" id="lk-name" value="${item?esc(item.name):''}" placeholder="例如：泰籍移工加班申請"></label>
       <label class="field"><span class="field-label mono">網址</span><input class="input" id="lk-url" value="${item?esc(item.url):''}" placeholder="https://..."></label>
+      <label class="field"><span class="field-label mono">開啟方式</span><select class="input" id="lk-mode">
+        <option value="in" ${mode==='in'?'selected':''}>在平台內開啟（建議）</option>
+        <option value="tab" ${mode==='tab'?'selected':''}>開新分頁（需要 Google 登入的網站用這個）</option></select></label>
       <div class="row-end"><button class="btn primary" id="lk-save-btn" onclick="saveLink(this)">儲存</button></div>
     </div>`);
 }
@@ -4437,17 +4530,26 @@ async function saveLink(btn) {
   const idVal = document.getElementById('lk-id').value;
   const name = document.getElementById('lk-name').value.trim();
   const url = normalizeLinkUrl(document.getElementById('lk-url').value);
+  const mode = document.getElementById('lk-mode').value;
   if (!name) { alert('請填寫名稱'); return; }
   if (!url) { alert('請填寫網址'); return; }
   const rec = { id: idVal || undefined, name, url, createdAt: document.getElementById('lk-created').value || new Date().toISOString() };
   const originalLabel = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '儲存中...'; }
-  try { await saveRec('links', rec); }
+  let saved;
+  try { saved = await saveRec('links', rec); }
   catch (err) {
     alert('儲存失敗：' + err + '\n（若是第一次使用，請確認 Google 試算表已新增「附屬網址」分頁）');
     if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
     return;
   }
+  const rid = (saved && saved.id) || rec.id;
+  if (rid && mode !== linkOpenMode(rid)) {
+    const m = Object.assign({}, getSetting('link_open', {}) || {});
+    if (mode === 'tab') m[rid] = 'tab'; else delete m[rid];
+    saveSetting('link_open', m);
+  }
+  const f = document.querySelector(`#lvFrames iframe[data-id="${rid}"]`); if (f) f.remove();   // 網址改了：下次重新載入
   closeModal(); render();
 }
 function confirmDelLink(id, name) { softDelete('links', id, name); }
